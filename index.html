@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>药找人 · 慢病复购智能关怀全链路Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* ========== 设计系统变量 ========== */
+        :root {
+            --charcoal: #242424;
+            --midnight: #111111;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+            --mid-gray: #898989;
+            --link-blue: #0099ff;
+            --border-ring: rgba(34, 42, 53, 0.08);
+            --shadow-card: rgba(19,19,22,0.7) 0px 1px 5px -4px, rgba(34,42,53,0.08) 0px 0px 0px 1px, rgba(34,42,53,0.05) 0px 4px 8px 0px;
+            --shadow-card-hover: rgba(19,19,22,0.7) 0px 2px 10px -4px, rgba(34,42,53,0.12) 0px 0px 0px 1px, rgba(34,42,53,0.08) 0px 8px 16px 0px;
+            --shadow-button-highlight: rgba(255,255,255,0.15) 0px 2px 0px inset;
+            --shadow-inset: rgba(0,0,0,0.16) 0px 1px 1.9px 0px inset;
+            --shadow-ambient: rgba(34,42,53,0.05) 0px 4px 8px;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'Roboto Mono', monospace;
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-body);
+            background: var(--light-gray);
+            color: var(--charcoal);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* ========== 顶部导航 ========== */
+        .top-nav {
+            position: fixed; top:0; left:0; right:0; z-index:100;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(12px);
+            box-shadow: var(--shadow-ambient);
+        }
+        .top-nav-inner {
+            max-width: 1440px; margin:0 auto; padding:0 24px;
+            height: 56px; display:flex; align-items:center; justify-content:space-between;
+        }
+        .nav-logo {
+            font-family: var(--font-display); font-size:18px; font-weight:600;
+            color: var(--charcoal); display:flex; align-items:center; gap:8px;
+            letter-spacing: -0.02em;
+        }
+        .nav-logo-icon {
+            width:28px; height:28px; border-radius:6px;
+            background: var(--charcoal); color:var(--white);
+            display:flex; align-items:center; justify-content:center;
+            font-size:12px;
+        }
+
+        /* 角色切换标签 */
+        .role-tabs {
+            display:flex; background:var(--light-gray); border-radius:8px;
+            padding:3px; gap:2px;
+        }
+        .role-tab {
+            font-family:var(--font-body); font-size:13px; font-weight:500;
+            padding:7px 16px; border-radius:6px; border:none;
+            background:transparent; color:var(--mid-gray);
+            cursor:pointer; transition:all 0.25s;
+            white-space:nowrap;
+        }
+        .role-tab.active {
+            background:var(--white); color:var(--charcoal);
+            box-shadow: var(--shadow-card);
+        }
+        .role-tab:hover:not(.active) { color:var(--charcoal); }
+
+        .nav-right {
+            display:flex; align-items:center; gap:16px;
+        }
+        .nav-badge {
+            width:32px; height:32px; border-radius:8px;
+            background:var(--light-gray); display:flex; align-items:center;
+            justify-content:center; font-size:14px; color:var(--mid-gray);
+            cursor:pointer; position:relative; transition:all 0.2s;
+        }
+        .nav-badge:hover { background:var(--charcoal); color:var(--white); }
+        .nav-badge-dot {
+            position:absolute; top:4px; right:4px;
+            width:7px; height:7px; border-radius:9999px;
+            background:#e53e3e; border:2px solid var(--white);
+        }
+        .nav-user {
+            font-size:13px; font-weight:500; color:var(--charcoal);
+            display:flex; align-items:center; gap:6px;
+        }
+
+        /* ========== 流程进度条 ========== */
+        .flow-progress {
+            position:fixed; top:56px; left:0; right:0; z-index:99;
+            background:var(--white); border-bottom:1px solid rgba(34,42,53,0.06);
+            padding:0 24px;
+        }
+        .flow-progress-inner {
+            max-width:1440px; margin:0 auto;
+            display:flex; align-items:center; height:44px; gap:0;
+        }
+        .flow-step {
+            display:flex; align-items:center; gap:8px;
+            font-family:var(--font-body); font-size:12px; font-weight:500;
+            color:var(--mid-gray); cursor:pointer;
+            padding:6px 12px; border-radius:6px;
+            transition:all 0.25s; white-space:nowrap;
+        }
+        .flow-step:hover { background:var(--light-gray); }
+        .flow-step.active { color:var(--charcoal); background:var(--light-gray); }
+        .flow-step.done { color:var(--charcoal); }
+        .flow-step-num {
+            width:20px; height:20px; border-radius:9999px;
+            border:2px solid var(--mid-gray); display:flex;
+            align-items:center; justify-content:center;
+            font-family:var(--font-mono); font-size:10px; font-weight:600;
+            transition:all 0.25s;
+        }
+        .flow-step.active .flow-step-num {
+            border-color:var(--charcoal); background:var(--charcoal); color:var(--white);
+        }
+        .flow-step.done .flow-step-num {
+            border-color:var(--charcoal); background:var(--charcoal); color:var(--white);
+        }
+        .flow-connector {
+            width:24px; height:2px; background:rgba(34,42,53,0.08);
+            flex-shrink:0;
+        }
+        .flow-connector.done { background:var(--charcoal); }
+
+        /* ========== 主内容区 ========== */
+        .main-content {
+            margin-top: 100px;
+            max-width:1440px; margin-left:auto; margin-right:auto;
+            padding:24px;
+        }
+
+        /* 角色面板 */
+        .role-panel {
+            display:none;
+            animation: fadeIn 0.35s ease;
+        }
+        .role-panel.active { display:block; }
+        @keyframes fadeIn {
+            from { opacity:0; transform:translateY(8px); }
+            to { opacity:1; transform:translateY(0); }
+        }
+
+        /* ========== 通用组件 ========== */
+        .card {
+            background:var(--white); border-radius:12px;
+            box-shadow:var(--shadow-card); overflow:hidden;
+            transition: box-shadow 0.3s;
+        }
+        .card:hover { box-shadow:var(--shadow-card-hover); }
+        .card-header {
+            padding:16px 20px; border-bottom:1px solid rgba(34,42,53,0.06);
+            display:flex; align-items:center; justify-content:space-between;
+        }
+        .card-title {
+            font-family:var(--font-display); font-size:15px; font-weight:600;
+            color:var(--charcoal); letter-spacing:-0.01em;
+        }
+        .card-body { padding:20px; }
+
+        .btn {
+            font-family:var(--font-body); font-size:13px; font-weight:600;
+            border:none; border-radius:6px; cursor:pointer;
+            transition:all 0.2s; display:inline-flex;
+            align-items:center; gap:6px; padding:8px 16px;
+        }
+        .btn-dark {
+            background:var(--charcoal); color:var(--white);
+            box-shadow:var(--shadow-button-highlight);
+        }
+        .btn-dark:hover { opacity:0.8; }
+        .btn-ghost {
+            background:var(--white); color:var(--charcoal);
+            box-shadow:var(--shadow-card);
+        }
+        .btn-ghost:hover { box-shadow:var(--shadow-card-hover); }
+        .btn-sm { font-size:12px; padding:6px 12px; border-radius:5px; }
+        .btn-xs { font-size:11px; padding:4px 10px; border-radius:4px; }
+        .btn-pill { border-radius:9999px; }
+        .btn:disabled { opacity:0.4; cursor:not-allowed; }
+
+        .tag {
+            font-family:var(--font-body); font-size:11px; font-weight:500;
+            padding:3px 8px; border-radius:9999px;
+            display:inline-flex; align-items:center; gap:4px;
+        }
+        .tag-gray { background:var(--light-gray); color:var(--mid-gray); }
+        .tag-dark { background:var(--charcoal); color:var(--white); }
+        .tag-outline { background:transparent; border:1px solid rgba(34,42,53,0.12); color:var(--mid-gray); }
+
+        .stat-value {
+            font-family:var(--font-display); font-weight:600;
+            color:var(--charcoal); line-height:1.1;
+        }
+        .stat-label {
+            font-size:12px; color:var(--mid-gray); margin-top:4px;
+        }
+
+        .section-label {
+            font-family:var(--font-mono); font-size:11px; font-weight:600;
+            letter-spacing:0.06em; text-transform:uppercase;
+            color:var(--mid-gray); margin-bottom:12px;
+        }
+
+        /* ========== 1. 总部运营工作台 ========== */
+        .hq-grid {
+            display:grid; grid-template-columns:1fr 1fr 1fr;
+            gap:16px;
+        }
+        .hq-grid-2 {
+            display:grid; grid-template-columns:2fr 1fr;
+            gap:16px; margin-top:16px;
+        }
+        .hq-full { margin-top:16px; }
+
+        /* 信号卡片 */
+        .signal-card {
+            padding:16px; display:flex; gap:12px; align-items:flex-start;
+            cursor:pointer; transition:all 0.25s;
+        }
+        .signal-card:hover { background:var(--light-gray); }
+        .signal-icon {
+            width:36px; height:36px; border-radius:8px;
+            background:var(--light-gray); display:flex;
+            align-items:center; justify-content:center;
+            font-size:14px; color:var(--charcoal); flex-shrink:0;
+        }
+        .signal-content { flex:1; min-width:0; }
+        .signal-title {
+            font-size:13px; font-weight:600; color:var(--charcoal);
+            margin-bottom:2px;
+        }
+        .signal-desc {
+            font-size:12px; color:var(--mid-gray); line-height:1.4;
+        }
+        .signal-time {
+            font-family:var(--font-mono); font-size:10px; color:var(--mid-gray);
+            margin-top:4px;
+        }
+        .signal-badge {
+            font-family:var(--font-mono); font-size:10px; font-weight:600;
+            padding:2px 6px; border-radius:4px;
+            background:var(--charcoal); color:var(--white);
+            flex-shrink:0;
+        }
+
+        /* 活动推荐卡片 */
+        .activity-card {
+            padding:16px; cursor:pointer;
+            border-left:3px solid transparent;
+            transition:all 0.25s;
+        }
+        .activity-card:hover { background:var(--light-gray); }
+        .activity-card.selected {
+            border-left-color:var(--charcoal);
+            background:var(--light-gray);
+        }
+        .activity-name {
+            font-family:var(--font-display); font-size:14px; font-weight:600;
+            color:var(--charcoal); margin-bottom:4px;
+        }
+        .activity-meta {
+            font-size:12px; color:var(--mid-gray);
+            display:flex; gap:12px; margin-top:6px;
+        }
+
+        /* 人群圈选 */
+        .crowd-bar {
+            display:flex; align-items:center; gap:8px; margin-bottom:8px;
+        }
+        .crowd-label {
+            font-size:12px; font-weight:500; color:var(--charcoal);
+            width:72px; flex-shrink:0;
+        }
+        .crowd-bar-bg {
+            flex:1; height:6px; border-radius:9999px;
+            background:var(--light-gray); overflow:hidden;
+        }
+        .crowd-bar-fill {
+            height:100%; border-radius:9999px;
+            background:var(--charcoal); transition:width 0.8s cubic-bezier(0.22,1,0.36,1);
+        }
+        .crowd-val {
+            font-family:var(--font-mono); font-size:11px; font-weight:600;
+            color:var(--mid-gray); width:48px; text-align:right;
+        }
+
+        /* 券包策略 */
+        .coupon-item {
+            display:flex; align-items:center; gap:12px;
+            padding:10px 0; border-bottom:1px solid rgba(34,42,53,0.04);
+        }
+        .coupon-item:last-child { border-bottom:none; }
+        .coupon-icon {
+            width:32px; height:32px; border-radius:6px;
+            background:var(--charcoal); color:var(--white);
+            display:flex; align-items:center; justify-content:center;
+            font-size:12px; flex-shrink:0;
+        }
+        .coupon-info { flex:1; }
+        .coupon-name { font-size:12px; font-weight:600; color:var(--charcoal); }
+        .coupon-desc { font-size:11px; color:var(--mid-gray); }
+        .coupon-status {
+            font-size:11px; font-weight:500;
+        }
+
+        /* AI生成区域 */
+        .ai-gen-panel {
+            background:var(--charcoal); border-radius:12px;
+            padding:20px; color:var(--white);
+            font-family:var(--font-mono); font-size:12px;
+            line-height:1.7; min-height:200px;
+            position:relative;
+        }
+        .ai-gen-header {
+            display:flex; align-items:center; gap:6px;
+            margin-bottom:12px; opacity:0.6;
+        }
+        .ai-dot {
+            width:8px; height:8px; border-radius:9999px;
+        }
+        .ai-dot-r { background:#ff5f57; }
+        .ai-dot-y { background:#febc2e; }
+        .ai-dot-g { background:#28c840; }
+        .ai-cursor {
+            display:inline-block; width:2px; height:13px;
+            background:var(--white); animation:blink 1s step-end infinite;
+            vertical-align:text-bottom; margin-left:1px;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+        /* 审核面板 */
+        .review-section {
+            padding:14px 0;
+            border-bottom:1px solid rgba(34,42,53,0.04);
+        }
+        .review-section:last-child { border-bottom:none; }
+        .review-section-title {
+            font-family:var(--font-display); font-size:13px; font-weight:600;
+            color:var(--charcoal); margin-bottom:8px;
+            display:flex; align-items:center; gap:6px;
+        }
+        .review-check {
+            width:16px; height:16px; border-radius:4px;
+            border:2px solid var(--mid-gray); display:flex;
+            align-items:center; justify-content:center;
+            cursor:pointer; transition:all 0.2s; flex-shrink:0;
+        }
+        .review-check.checked {
+            background:var(--charcoal); border-color:var(--charcoal);
+            color:var(--white); font-size:9px;
+        }
+
+        /* 复盘看板 */
+        .kpi-grid {
+            display:grid; grid-template-columns:repeat(5,1fr); gap:12px;
+        }
+        .kpi-card {
+            background:var(--white); border-radius:10px;
+            padding:16px; box-shadow:var(--shadow-card);
+            text-align:center;
+        }
+        .kpi-value {
+            font-family:var(--font-display); font-size:28px; font-weight:600;
+            color:var(--charcoal); line-height:1.1;
+        }
+        .kpi-label {
+            font-size:11px; color:var(--mid-gray); margin-top:4px;
+        }
+        .kpi-change {
+            font-family:var(--font-mono); font-size:11px; font-weight:600;
+            margin-top:6px; color:#28c840;
+        }
+
+        .funnel-chart {
+            display:flex; flex-direction:column; gap:4px;
+            padding:16px 0;
+        }
+        .funnel-row {
+            display:flex; align-items:center; gap:8px;
+        }
+        .funnel-label {
+            font-size:11px; color:var(--mid-gray); width:56px;
+            text-align:right; flex-shrink:0;
+        }
+        .funnel-bar-bg {
+            flex:1; height:24px; border-radius:4px;
+            background:var(--light-gray); overflow:hidden;
+            position:relative;
+        }
+        .funnel-bar-fill {
+            height:100%; border-radius:4px;
+            background:var(--charcoal);
+            transition:width 1s cubic-bezier(0.22,1,0.36,1);
+            display:flex; align-items:center; justify-content:flex-end;
+            padding-right:8px;
+        }
+        .funnel-bar-val {
+            font-family:var(--font-mono); font-size:10px; font-weight:600;
+            color:var(--white);
+        }
+ /* ========== 2. 门店店长工作台 ========== */
+        .mgr-grid {
+            display:grid; grid-template-columns:1fr 1fr 1fr;
+            gap:16px;
+        }
+        .mgr-grid-2 {
+            display:grid; grid-template-columns:3fr 2fr;
+            gap:16px; margin-top:16px;
+        }
+
+        /* 任务项 */
+        .task-item {
+            display:flex; align-items:center; gap:12px;
+            padding:12px 0; border-bottom:1px solid rgba(34,42,53,0.04);
+        }
+        .task-item:last-child { border-bottom:none; }
+        .task-priority {
+            width:6px; height:6px; border-radius:9999px; flex-shrink:0;
+        }
+        .task-priority.urgent { background:#e53e3e; }
+        .task-priority.normal { background:#febc2e; }
+        .task-priority.low { background:var(--mid-gray); }
+        .task-info { flex:1; }
+        .task-name { font-size:13px; font-weight:500; color:var(--charcoal); }
+        .task-desc { font-size:11px; color:var(--mid-gray); margin-top:1px; }
+
+        /* 补货表 */
+        .restock-table {
+            width:100%; border-collapse:collapse;
+        }
+        .restock-table th {
+            font-family:var(--font-mono); font-size:10px; font-weight:600;
+            color:var(--mid-gray); text-align:left; padding:8px 12px;
+            border-bottom:1px solid rgba(34,42,53,0.08);
+            letter-spacing:0.04em; text-transform:uppercase;
+        }
+        .restock-table td {
+            font-size:12px; padding:10px 12px;
+            border-bottom:1px solid rgba(34,42,53,0.04);
+            color:var(--charcoal);
+        }
+        .restock-table .mono {
+            font-family:var(--font-mono); font-weight:600;
+        }
+        .restock-risk {
+            font-size:10px; font-weight:600; padding:2px 6px;
+            border-radius:4px;
+        }
+        .risk-high { background:rgba(229,62,62,0.1); color:#e53e3e; }
+        .risk-mid { background:rgba(254,188,46,0.1); color:#b7791f; }
+        .risk-low { background:var(--light-gray); color:var(--mid-gray); }
+
+        /* ========== 3. 店员企微侧边栏 ========== */
+        .emp-layout {
+            display:grid; grid-template-columns:320px 1fr;
+            gap:16px; min-height:600px;
+        }
+
+        /* 模拟企微侧边栏 */
+        .wecom-sidebar {
+            background:var(--white); border-radius:12px;
+            box-shadow:var(--shadow-card); overflow:hidden;
+            display:flex; flex-direction:column;
+        }
+        .wecom-header {
+            padding:14px 16px; border-bottom:1px solid rgba(34,42,53,0.06);
+            display:flex; align-items:center; justify-content:space-between;
+        }
+        .wecom-title {
+            font-family:var(--font-display); font-size:14px; font-weight:600;
+        }
+        .wecom-search {
+            margin:12px 16px; padding:8px 12px; border-radius:6px;
+            background:var(--light-gray); border:none; outline:none;
+            font-family:var(--font-body); font-size:12px; color:var(--charcoal);
+            width:calc(100% - 32px);
+        }
+        .wecom-search::placeholder { color:var(--mid-gray); }
+        .wecom-list {
+            flex:1; overflow-y:auto;
+        }
+        .wecom-member {
+            display:flex; align-items:center; gap:10px;
+            padding:10px 16px; cursor:pointer; transition:background 0.2s;
+        }
+        .wecom-member:hover { background:var(--light-gray); }
+        .wecom-member.active { background:var(--light-gray); }
+        .wecom-avatar {
+            width:36px; height:36px; border-radius:8px;
+            background:var(--charcoal); color:var(--white);
+            display:flex; align-items:center; justify-content:center;
+            font-size:13px; font-weight:600; flex-shrink:0;
+        }
+        .wecom-member-info { flex:1; min-width:0; }
+        .wecom-member-name {
+            font-size:13px; font-weight:500; color:var(--charcoal);
+        }
+        .wecom-member-tag {
+            font-size:10px; color:var(--mid-gray); margin-top:1px;
+        }
+        .wecom-member-dot {
+            width:8px; height:8px; border-radius:9999px;
+            background:#e53e3e; flex-shrink:0;
+        }
+
+        /* 会员详情面板 */
+        .member-detail {
+            background:var(--white); border-radius:12px;
+            box-shadow:var(--shadow-card); overflow:hidden;
+            display:flex; flex-direction:column;
+        }
+        .member-header {
+            padding:20px; border-bottom:1px solid rgba(34,42,53,0.06);
+        }
+        .member-top {
+            display:flex; align-items:center; gap:14px; margin-bottom:14px;
+        }
+        .member-avatar-lg {
+            width:48px; height:48px; border-radius:10px;
+            background:var(--charcoal); color:var(--white);
+            display:flex; align-items:center; justify-content:center;
+            font-size:18px; font-weight:600;
+        }
+        .member-name-lg {
+            font-family:var(--font-display); font-size:18px; font-weight:600;
+        }
+        .member-tags {
+            display:flex; gap:4px; margin-top:4px; flex-wrap:wrap;
+        }
+        .member-alert {
+            background:rgba(229,62,62,0.06); border-radius:8px;
+            padding:10px 14px; margin-top:12px;
+            display:flex; align-items:flex-start; gap:8px;
+        }
+        .member-alert-icon {
+            color:#e53e3e; font-size:13px; margin-top:1px; flex-shrink:0;
+        }
+        .member-alert-text {
+            font-size:12px; color:#e53e3e; line-height:1.5;
+        }
+
+        /* 时间线 */
+        .timeline-mini {
+            padding:0 20px;
+        }
+        .timeline-mini-item {
+            display:flex; gap:12px; padding:8px 0;
+            position:relative;
+        }
+        .timeline-mini-dot {
+            width:8px; height:8px; border-radius:9999px;
+            background:var(--charcoal); margin-top:5px; flex-shrink:0;
+        }
+        .timeline-mini-text {
+            font-size:12px; color:var(--mid-gray); line-height:1.4;
+        }
+        .timeline-mini-text strong { color:var(--charcoal); font-weight:600; }
+
+        /* 话术推荐 */
+        .script-box {
+            background:var(--light-gray); border-radius:8px;
+            padding:14px; margin:12px 20px;
+            font-size:13px; line-height:1.6; color:var(--charcoal);
+            position:relative;
+        }
+        .script-box-label {
+            position:absolute; top:-8px; left:12px;
+            font-family:var(--font-mono); font-size:10px; font-weight:600;
+            background:var(--charcoal); color:var(--white);
+            padding:2px 8px; border-radius:4px;
+        }
+
+        /* ========== 4. 会员端 ========== */
+        .member-app-layout {
+            display:flex; justify-content:center; gap:24px;
+            align-items:flex-start;
+        }
+
+        /* 手机模拟 */
+        .phone-frame {
+            width:375px; border-radius:24px;
+            background:var(--white); box-shadow:var(--shadow-card-hover);
+            overflow:hidden; flex-shrink:0;
+        }
+        .phone-status {
+            height:44px; background:var(--white);
+            display:flex; align-items:center; justify-content:center;
+            font-size:12px; font-weight:600; color:var(--charcoal);
+            border-bottom:1px solid rgba(34,42,53,0.04);
+        }
+        .phone-nav {
+            height:44px; background:var(--white);
+            display:flex; align-items:center; padding:0 16px;
+            border-bottom:1px solid rgba(34,42,53,0.06);
+        }
+        .phone-nav-back {
+            font-size:16px; color:var(--charcoal); cursor:pointer;
+            margin-right:12px;
+        }
+        .phone-nav-title {
+            font-size:15px; font-weight:600; color:var(--charcoal);
+            flex:1;
+        }
+        .phone-body {
+            min-height:500px; overflow-y:auto;
+            padding:0;
+        }
+
+        /* 消息气泡 */
+        .msg-container { padding:16px; }
+        .msg-date {
+            text-align:center; font-size:11px; color:var(--mid-gray);
+            margin:12px 0;
+        }
+        .msg-bubble-row {
+            display:flex; gap:8px; margin-bottom:12px;
+        }
+        .msg-bubble-row.self { flex-direction:row-reverse; }
+        .msg-avatar-sm {
+            width:32px; height:32px; border-radius:6px;
+            background:var(--charcoal); color:var(--white);
+            display:flex; align-items:center; justify-content:center;
+            font-size:11px; font-weight:600; flex-shrink:0;
+        }
+        .msg-bubble {
+            max-width:240px; padding:10px 14px;
+            border-radius:10px; font-size:13px;
+            line-height:1.6;
+        }
+        .msg-bubble.other {
+            background:var(--light-gray); color:var(--charcoal);
+        }
+        .msg-bubble.self {
+            background:var(--charcoal); color:var(--white);
+        }
+
+        /* 小程序卡片 */
+        .mini-card {
+            background:var(--white); border-radius:10px;
+            box-shadow:var(--shadow-card); overflow:hidden;
+            margin-top:8px; max-width:240px;
+        }
+        .mini-card-header {
+            padding:10px 12px; display:flex; align-items:center; gap:8px;
+            border-bottom:1px solid rgba(34,42,53,0.04);
+        }
+        .mini-card-logo {
+            width:20px; height:20px; border-radius:4px;
+            background:var(--charcoal); color:var(--white);
+            display:flex; align-items:center; justify-content:center;
+            font-size:8px;
+        }
+        .mini-card-brand {
+            font-size:11px; font-weight:600; color:var(--charcoal);
+        }
+        .mini-card-body { padding:12px; }
+        .mini-card-title {
+            font-size:13px; font-weight:600; color:var(--charcoal);
+            margin-bottom:6px;
+        }
+        .mini-card-desc {
+            font-size:11px; color:var(--mid-gray); line-height:1.5;
+            margin-bottom:10px;
+        }
+        .mini-card-products {
+            display:flex; gap:6px; margin-bottom:10px;
+        }
+        .mini-card-product {
+            flex:1; background:var(--light-gray); border-radius:6px;
+            padding:8px; text-align:center;
+        }
+        .mini-card-product-icon {
+            font-size:18px; margin-bottom:3px; color:var(--charcoal);
+        }
+        .mini-card-product-name {
+            font-size:10px; color:var(--charcoal); font-weight:500;
+        }
+        .mini-card-product-price {
+            font-family:var(--font-mono); font-size:10px; font-weight:600;
+            color:var(--mid-gray);
+        }
+        .mini-card-btn {
+            width:100%; padding:8px; border:none; border-radius:6px;
+            background:var(--charcoal); color:var(--white);
+            font-size:12px; font-weight:600; cursor:pointer;
+            transition:opacity 0.2s;
+        }
+        .mini-card-btn:hover { opacity:0.8; }
+
+        /* 核销成功页 */
+        .verify-success {
+            display:flex; flex-direction:column; align-items:center;
+            justify-content:center; padding:48px 24px;
+            text-align:center;
+        }
+        .verify-icon {
+            width:64px; height:64px; border-radius:9999px;
+            background:var(--charcoal); color:var(--white);
+            display:flex; align-items:center; justify-content:center;
+            font-size:28px; margin-bottom:16px;
+        }
+        .verify-title {
+            font-family:var(--font-display); font-size:20px; font-weight:600;
+            color:var(--charcoal); margin-bottom:6px;
+        }
+        .verify-desc {
+            font-size:13px; color:var(--mid-gray); line-height:1.5;
+        }
+
+        /* 右侧说明面板 */
+        .member-desc-panel {
+            width:320px; flex-shrink:0;
+        }
+        .desc-card {
+            background:var(--white); border-radius:12px;
+            box-shadow:var(--shadow-card); padding:20px;
+            margin-bottom:16px;
+        }
+        .desc-card-title {
+            font-family:var(--font-display); font-size:14px; font-weight:600;
+            color:var(--charcoal); margin-bottom:8px;
+        }
+        .desc-card-text {
+            font-size:12px; color:var(--mid-gray); line-height:1.7;
+        }
+
+        /* ========== Toast ========== */
+        .toast-container {
+            position:fixed; bottom:24px; right:24px; z-index:200;
+            display:flex; flex-direction:column; gap:8px;
+        }
+        .toast {
+            background:var(--charcoal); color:var(--white);
+            padding:12px 18px; border-radius:8px;
+            font-family:var(--font-body); font-size:13px; font-weight:500;
+            box-shadow:var(--shadow-card-hover);
+            animation:toastIn 0.3s cubic-bezier(0.22,1,0.36,1);
+            display:flex; align-items:center; gap:8px;
+        }
+        .toast.hiding { animation:toastOut 0.3s ease forwards; }
+        @keyframes toastIn { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+        @keyframes toastOut { from{transform:translateX(0);opacity:1} to{transform:translateX(100%);opacity:0} }
+
+        /* ========== 子页面切换 ========== */
+        .sub-page { display:none; }
+        .sub-page.active { display:block; animation:fadeIn 0.3s ease; }
+
+        .tab-bar {
+            display:flex; gap:2px; background:var(--light-gray);
+            border-radius:8px; padding:3px; margin-bottom:16px;
+            width:fit-content;
+        }
+        .tab-item {
+            font-size:12px; font-weight:500; padding:6px 14px;
+            border-radius:6px; border:none; background:transparent;
+            color:var(--mid-gray); cursor:pointer; transition:all 0.2s;
+        }
+        .tab-item.active {
+            background:var(--white); color:var(--charcoal);
+            box-shadow:var(--shadow-card);
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width:1024px) {
+            .hq-grid { grid-template-columns:1fr 1fr; }
+            .kpi-grid { grid-template-columns:repeat(3,1fr); }
+            .emp-layout { grid-template-columns:1fr; }
+            .member-app-layout { flex-direction:column; align-items:center; }
+            .member-desc-panel { width:375px; }
+        }
+        @media (max-width:768px) {
+            .hq-grid, .hq-grid-2, .mgr-grid, .mgr-grid-2 { grid-template-columns:1fr; }
+            .kpi-grid { grid-template-columns:1fr 1fr; }
+            .phone-frame { width:100%; border-radius:0; }
+            .role-tabs { overflow-x:auto; }
+            .flow-progress-inner { overflow-x:auto; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration:0.01ms !important;
+                transition-duration:0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航 -->
+    <nav class="top-nav">
+        <div class="top-nav-inner">
+            <div class="nav-logo">
+                <div class="nav-logo-icon"><i class="fas fa-pills"></i></div>
+                药找人
+            </div>
+            <div class="role-tabs" id="roleTabs">
+                <button class="role-tab active" data-role="hq" onclick="switchRole('hq')">
+                    <i class="fas fa-building" style="margin-right:4px;font-size:11px"></i> 总部运营
+                </button>
+                <button class="role-tab" data-role="mgr" onclick="switchRole('mgr')">
+                    <i class="fas fa-store" style="margin-right:4px;font-size:11px"></i> 门店店长
+                </button>
+                <button class="role-tab" data-role="emp" onclick="switchRole('emp')">
+                    <i class="fas fa-user-nurse" style="margin-right:4px;font-size:11px"></i> 店员
+                </button>
+                <button class="role-tab" data-role="member" onclick="switchRole('member')">
+                    <i class="fas fa-user" style="margin-right:4px;font-size:11px"></i> 会员端
+                </button>
+            </div>
+            <div class="nav-right">
+                <div class="nav-badge" id="notifBadge" onclick="showToast('3条待审核活动')">
+                    <i class="fas fa-bell"></i>
+                    <div class="nav-badge-dot" id="notifDot"></div>
+                </div>
+                <div class="nav-user" id="currentUserName">
+                    <i class="fas fa-circle-user" style="font-size:16px;color:var(--mid-gray)"></i>
+                    张运营
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 流程进度条 -->
+    <div class="flow-progress">
+        <div class="flow-progress-inner" id="flowSteps">
+            <div class="flow-step active" data-step="0" onclick="goStep(0)">
+                <span class="flow-step-num">1</span> 信号识别
+            </div>
+            <div class="flow-connector" id="fc0"></div>
+            <div class="flow-step" data-step="1" onclick="goStep(1)">
+                <span class="flow-step-num">2</span> 活动生成
+            </div>
+            <div class="flow-connector" id="fc1"></div>
+            <div class="flow-step" data-step="2" onclick="goStep(2)">
+                <span class="flow-step-num">3</span> 审核发布
+            </div>
+            <div class="flow-connector" id="fc2"></div>
+            <div class="flow-step" data-step="3" onclick="goStep(3)">
+                <span class="flow-step-num">4</span> 门店承接
+            </div>
+            <div class="flow-connector" id="fc3"></div>
+            <div class="flow-step" data-step="4" onclick="goStep(4)">
+                <span class="flow-step-num">5</span> 会员触达
+            </div>
+            <div class="flow-connector" id="fc4"></div>
+            <div class="flow-step" data-step="5" onclick="goStep(5)">
+                <span classs="flow-step-num">6</span> 核销转化
+            </div>
+            <div class="flow-connector" id="fc5"></div>
+            <div class="flow-step" data-step="6" onclick="goStep(6)">
+                <span class="flow-step-num">7</span> 数据复盘
+            </div>
+</div>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="main-content">
+
+        <!-- ==================== 1. 总部运营工作台 ==================== -->
+        <div class="role-panel active" id="panel-hq">
+
+            <!-- 子页签 -->
+            <div class="tab-bar" id="hqTabs">
+                <button class="tab-item active" data-tab="hq-home" onclick="switchHQTab('hq-home')">运营首页</button>
+                <button class="tab-item" data-tab="hq-gen" onclick="switchHQTab('hq-gen')">活动生成</button>
+                <button class="tab-item" data-tab="hq-review" onclick="switchHQTab('hq-review')">策略审核</button>
+                <button class="tab-item" data-tab="hq-analytics" onclick="switchHQTab('hq-analytics')">复盘看板</button>
+            </div>
+
+            <!-- 运营首页 -->
+            <div class="sub-page active" id="hq-home">
+                <div class="hq-grid">
+                    <!-- 今日信号 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title"><i class="fas fa-signal" style="font-size:12px;margin-right:6px;color:var(--mid-gray)"></i>今日外部信号</span>
+                            <span class="tag tag-dark">3条</span>
+                        </div>
+                        <div class="card-body" style="padding:0">
+                            <div class="signal-card" onclick="switchHQTab('hq-gen');generateActivity()">
+                                <div class="signal-icon"><i class="fas fa-temperature-low"></i></div>
+                                <div class="signal-content">
+                                    <div class="signal-title">华东区域降温预警</div>
+                                    <div class="signal-desc">未来48小时气温骤降8-12℃，心血管及呼吸道疾病风险升高</div>
+                                    <div class="signal-time">2分钟前 · 气象API</div>
+                                </div>
+                                <div class="signal-badge">高</div>
+                            </div>
+                            <div class="signal-card">
+                                <div class="signal-icon"><i class="fas fa-virus"></i></div>
+                                <div class="signal-content">
+                                    <div class="signal-title">过敏就诊趋势上升</div>
+                                    <div class="signal-desc">华东区域花粉浓度达4级，过敏门诊量环比+32%</div>
+                                    <div class="signal-time">15分钟前 · 疾控数据</div>
+                                </div>
+                                <div class="signal-badge" style="background:var(--mid-gray)">中</div>
+                            </div>
+                            <div class="signal-card">
+                                <div class="signal-icon"><i class="fas fa-chart-line"></i></div>
+                                <div class="signal-content">
+                                    <div class="signal-title">降压药销量异动</div>
+                                    <div class="signal-desc">近3日降压药销量环比+45%，多个门店库存低于安全线</div>
+                                    <div class="signal-time">1小时前 · POS系统</div>
+                                </div>
+                                <div class="signal-badge" style="background:var(--mid-gray)">中</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 推荐活动 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title"><i class="fas fa-wand-magic-sparkles" style="font-size:12px;margin-right:6px;color:var(--mid-gray)"></i>智能推荐活动</span>
+                        </div>
+                        <div class="card-body" style="padding:0">
+                            <div class="activity-card selected" onclick="selectActivity(this)">
+                                <div class="activity-name">降温防护·慢病关怀</div>
+                                <div style="font-size:12px;color:var(--mid-gray);margin-top:2px">降温信号触发 · 自动生成</div>
+                                <div class="activity-meta">
+                                    <span><i class="fas fa-users" style="font-size:10px"></i> 12,840人</span>
+                                    <span><i class="fas fa-tags" style="font-size:10px"></i> 6个SKU</span>
+                                    <span><i class="fas fa-clock" style="font-size:10px"></i> 3日窗口</span>
+                                </div>
+                            </div>
+                            <div class="activity-card" onclick="selectActivity(this)">
+                                <div class="activity-name">春季过敏防护季</div>
+                                <div style="font-size:12px;color:var(--mid-gray);margin-top:2px">过敏高发信号触发</div>
+                                <div class="activity-meta">
+                                    <span><i class="fas fa-users" style="font-size:10px"></i> 8,560人</span>
+                                    <span><i class="fas fa-tags" style="font-size:10px"></i> 5个SKU</span>
+                                    <span><i class="fas fa-clock" style="font-size:10px"></i> 7日窗口</span>
+                                </div>
+                            </div>
+                            <div class="activity-card" onclick="selectActivity(this)">
+                                <div class="activity-name">降压药复购冲刺</div>
+                                <div style="font-size:12px;color:var(--mid-gray);margin-top:2px">销量异动触发</div>
+                                <div class="activity-meta">
+                                    <span><i class="fas fa-users" style="font-size:10px"></i> 5,200人</span>
+                                    <span><i class="fas fa-tags" style="font-size:10px"></i> 3个SKU</span>
+                                    <span><i class="fas fa-clock" style="font-size:10px"></i> 5日窗口</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 待审核 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title"><i class="fas fa-clipboard-check" style="font-size:12px;margin-right:6px;color:var(--mid-gray)"></i>待审核策略</span>
+                            <span class="tag tag-dark">2条</span>
+                        </div>
+                        <div class="card-body">
+                            <div style="display:flex;flex-direction:column;gap:12px">
+                                <div style="padding:12px;background:var(--light-gray);border-radius:8px;cursor:pointer" onclick="switchHQTab('hq-review')">
+                                    <div style="font-size:13px;font-weight:600;color:var(--charcoal)">慢病复购关怀（3月批次）</div>
+                                    <div style="font-size:11px;color:var(--mid-gray);margin-top:2px">AI生成 · 30分钟前</div>
+                                    <div style="display:flex;gap:6px;margin-top:8px">
+                                        <span class="tag tag-gray">人群: 4,280</span>
+                                        <span class="tag tag-gray">SKU: 4</span>
+                                        <span class="tag tag-gray">券: 2种</span>
+                                    </div>
+                                </div>
+                                <div style="padding:12px;background:var(--light-gray);border-radius:8px;cursor:pointer" onclick="switchHQTab('hq-review')">
+                                    <div style="font-size:13px;font-weight:600;color:var(--charcoal)">儿童退烧药备货提醒</div>
+                                    <div style="font-size:11px;color:var(--mid-gray);margin-top:2px">AI生成 · 2小时前</div>
+                                    <div style="display:flex;gap:6px;margin-top:8px">
+                                        <span class="tag tag-gray">人群: 1,860</span>
+                                        <span class="tag tag-gray">SKU: 2</span>
+                                        <span class="tag tag-gray">券: 1种</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 活动生成页 -->
+            <div class="sub-page" id="hq-gen">
+                <div class="hq-grid-2">
+                    <div>
+                        <!-- AI生成面板 -->
+                        <div class="card" style="margin-bottom:16px">
+                            <div class="card-header">
+                                <span class="card-title"><i class="fas fa-robot" style="font-size:12px;margin-right:6px;color:var(--mid-gray)"></i>智能体生成</span>
+                                <div style="display:flex;gap:8px">
+                                    <button class="btn btn-ghost btn-sm" onclick="resetGen()"><i class="fas fa-redo" style="font-size:10px"></i> 重置</button>
+                                    <button class="btn btn-dark btn-sm" id="genBtn" onclick="generateActivity()"><i class="fas fa-bolt" style="font-size:10px"></i> 生成方案</button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="ai-gen-panel" id="aiGenPanel">
+                                    <div class="ai-gen-header">
+                                        <div class="ai-dot ai-dot-r"></div>
+                                        <div class="ai-dot ai-dot-y"></div>
+                                        <div class="ai-dot ai-dot-g"></div>
+                                        <span style="margin-left:8px;font-size:10px">allergy-guard-agent v3.2</span>
+                                    </div>
+                                    <div id="aiGenOutput"><span style="opacity:0.5">// 点击"生成方案"启动智能体...</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 人群圈选 -->
+                        <div class="card" style="margin-bottom:16px">
+                            <div class="card-header">
+                                <span class="card-title">人群圈选结果</span>
+                                <span class="tag tag-dark">12,840人</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="crowd-bar">
+                                    <span class="crowd-label">高血压</span>
+                                    <div class="crowd-bar-bg"><div class="crowd-bar-fill" style="width:72%"></div></div>
+                                    <span class="crowd-val">4,280</span>
+                                </div>
+                                <div class="crowd-bar">
+                                    <span class="crowd-label">糖尿病</span>
+                                    <div class="crowd-bar-bg"><div class="crowd-bar-fill" style="width:48%"></div></div>
+                                    <span class="crowd-val">2,860</span>
+                                </div>
+                                <div class="crowd-bar">
+                                    <span class="crowd-label">冠心病</span>
+                                    <div class="crowd-bar-bg"><div class="crowd-bar-fill" style="width:28%"></div></div>
+                                    <span class="crowd-val">1,680</span>
+                                </div>
+                                <div class="crowd-bar">
+                                    <span class="crowd-label">哮喘</span>
+                                    <div class="crowd-bar-bg"><div class="crowd-bar-fill" style="width:22%"></div></div>
+                                    <span class="crowd-val">1,340</span>
+                                </div>
+                                <div class="crowd-bar">
+                                    <span class="crowd-label">过敏史</span>
+                                    <div class="crowd-bar-bg"><div class="crowd-bar-fill" style="width:46%"></div></div>
+                                    <span class="crowd-val">2,680</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 券包策略 -->
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">券包策略</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="coupon-item">
+                                    <div class="coupon-icon"><i class="fas fa-ticket"></i></div>
+                                    <div class="coupon-info">
+                                        <div class="coupon-name">慢病复购专享券</div>
+                                        <div class="coupon-desc">满100减15 · 全场慢病药品可用</div>
+                                    </div>
+                                    <span class="coupon-status tag tag-gray">VIP专享</span>
+                                </div>
+                                <div class="coupon-item">
+                                    <div class="coupon-icon"><i class="fas fa-ticket"></i></div>
+                                    <div class="coupon-info">
+                                        <div class="coupon-name">降温防护券</div>
+                                        <div class="coupon-desc">满80减10 · 感冒/心血管类药品</div>
+                                    </div>
+                                    <span class="coupon-status tag tag-outline">通用</span>
+                                </div>
+                                <div class="coupon-item">
+                                    <div class="coupon-icon"><i class="fas fa-gift"></i></div>
+                                    <div class="coupon-info">
+                                        <div class="coupon-name">积分加倍卡</div>
+                                        <div class="coupon-desc">购药积分x2 · 7日内有效</div>
+                                    </div>
+                                    <span class="coupon-status tag tag-gray">VIP专享</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <!-- 触达渠道 -->
+                        <div class="card" style="margin-bottom:16px">
+                            <div class="card-header">
+                                <span class="card-title">触达渠道</span>
+                            </div>
+                            <div class="card-body">
+                                <div style="display:flex;flex-direction:column;gap:10px">
+                                    <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--light-gray);border-radius:8px">
+                                        <i class="fab fa-weixin" style="font-size:18px;color:var(--charcoal)"></i>
+                                        <div style="flex:1">
+                                            <div style="font-size:12px;font-weight:600;color:var(--charcoal)">企微私聊</div>
+                                            <div style="font-size:11px;color:var(--mid-gray)">VIP会员 · 专属药师1对1</div>
+                                        </div>
+                                        <span class="tag tag-dark">主渠道</span>
+                                    </div>
+                                    <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--light-gray);border-radius:8px">
+                                        <i class="fas fa-comment-dots" style="font-size:18px;color:var(--mid-gray)"></i>
+                                        <div style="flex:1">
+                                            <div style="font-size:12px;font-weight:600;color:var(--charcoal)">小程序服务通知</div>
+                                            <div style="font-size:11px;color:var(--mid-gray)">普通会员 · 标准化提醒</div>
+                                        </div>
+                                        <span class="tag tag-outline">辅助</span>
+                                    </div>
+                                    <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--light-gray);border-radius:8px">
+                                        <i class="fas fa-sms" style="font-size:18px;color:var(--mid-gray)"></i>
+                                        <div style="flex:1">
+                                            <div style="font-size:12px;font-weight:600;color:var(--charcoal)">短信触达</div>
+                                            <div style="font-size:11px;color:var(--mid-gray)">未加企微会员 · 兜底渠道</div>
+                                        </div>
+                                        <span class="tag tag-outline">兜底</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 推荐药品 -->
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">匹配药品</span>
+                                <span class="tag tag-dark">6个SKU</span>
+                            </div>
+                            <div class="card-body" style="padding:0">
+                                <table class="restock-table">
+                                    <thead>
+                                        <tr><th>品名</th><th>分类</th><th>毛利</th><th>库存</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td style="font-weight:500">氨氯地平片</td><td>降压药</td><td class="mono">32%</td><td class="mono">充足</td></tr>
+                                        <tr><td style="font-weight:500">缬沙坦胶囊</td><td>降压药</td><td class="mono">28%</td><td class="mono" style="color:#e53e3e">偏低</td></tr>
+                                        <tr><td style="font-weight:500">二甲双胍片</td><td>降糖药</td><td class="mono">25%</td><td class="mono">充足</td></tr>
+                                        <tr><td style="font-weight:500">速效救心丸</td><td>心血管</td><td class="mono">35%</td><td class="mono">充足</td></tr>
+                                        <tr><td style="font-weight:500">板蓝根颗粒</td><td>感冒药</td><td class="mono">40%</td><td class="mono">充足</td></tr>
+                                        <tr><td style="font-weight:500">感冒灵颗粒</td><td>感冒药</td><td class="mono">38%</td><td class="mono" style="color:#e53e3e">偏低</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 策略审核页 -->
+            <div class="sub-page" id="hq-review">
+                <div class="hq-grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">活动策略审核 · 降温防护慢病关怀</span>
+                            <div style="display:flex;gap:8px">
+                                <span class="tag tag-dark">待审核</span>
+                                <button class="btn btn-ghost btn-xs" onclick="toggleEditMode()">
+                                    <i class="fas fa-edit" style="font-size:10px"></i> 编辑
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="review-section">
+                                <div class="review-section-title">
+                                    <div class="review-check checked" onclick="toggleCheck(this)"><i class="fas fa-check"></i></div>
+                                    人群圈选
+                                </div>
+                                <div style="padding-left:24px">
+                                    <div style="margin-bottom:8px">
+                                        <span style="font-size:12px;color:var(--mid-gray);display:inline-block;width:80px">触发信号：</span>
+                                        <input type="text" id="review-trigger" value="华东降温8-12℃" style="font-size:12px;border:none;background:transparent;color:var(--charcoal);width:200px" disabled>
+                                    </div>
+                                    <div style="margin-bottom:8px">
+                                        <span style="font-size:12px;color:var(--mid-gray);display:inline-block;width:80px">匹配标签：</span>
+                                        <input type="text" id="review-tags" value="高血压 + 糖尿病 + 冠心病 + 哮喘 + 过敏史" style="font-size:12px;border:none;background:transparent;color:var(--charcoal);width:300px" disabled>
+                                    </div>
+                                    <div style="margin-bottom:8px">
+                                        <span style="font-size:12px;color:var(--mid-gray);display:inline-block;width:80px">圈选人数：</span>
+                                        <span style="font-size:12px;color:var(--charcoal);font-weight:600">12,840人</span>
+                                        <span style="font-size:12px;color:var(--mid-gray)">（VIP 3,420 / 普通 9,420）</span>
+                                    </div>
+                                    <div>
+                                        <span style="font-size:12px;color:var(--mid-gray);display:inline-block;width:80px">频控检查：</span>
+                                        <span style="font-size:12px;color:var(--mid-gray)">已排除7日内已触达会员2,160人，实际触达</span>
+                                        <span style="font-size:12px;color:var(--charcoal);font-weight:600"> 10,680人</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="review-section">
+                                <div class="review-section-title">
+                                    <div class="review-check checked" onclick="toggleCheck(this)"><i class="fas fa-check"></i></div>
+                                    商品匹配
+                                </div>
+                                <div style="padding-left:24px">
+                                    <div style="margin-bottom:8px">
+                                        <span style="font-size:12px;color:var(--mid-gray);display:inline-block;width:80px">匹配SKU：</span>
+                                        <input type="text" id="review-skus" value="6个（降压药2 + 降糖药1 + 心血管1 + 感冒药2）" style="font-size:12px;border:none;background:transparent;color:var(--charcoal);width:300px" disabled>
+                                    </div>
+                                    <div style="margin-bottom:8px">
+                                        <span style="font-size:12px;color:var(--mid-gray);display:inline-block;width:80px">库存检查：</span>
+                                        <input type="text" id="review-stock" value="2个SKU部分门店库存偏低，已生成补货建议" style="font-size:12px;border:none;background:transparent;color:var(--charcoal);width:300px" disabled>
+                                    </div>
+                                    <div>
+                                        <span style="font-size:12px;color:var(--mid-gray);display:inline-block;width:80px">毛利区间：</span>
+                                        <span style="font-size:12px;color:var(--mid-gray)">25%-40%，综合毛利</span>
+                                        <span style="font-size:12px;color:var(--charcoal);font-weight:600"> 33.2%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="review-section">
+                                <div class="review-section-title">
+                                    <div class="review-check checked" onclick="toggleCheck(this)"><i class="fas fa-check"></i></div>
+                                    券包策略
+                                </div>
+                                <div style="padding-left:24px">
+                                    <div style="margin-bottom:8px">
+                                        <textarea id="review-coupons" style="width:100%;height:40px;padding:6px;border:none;background:transparent;font-size:12px;color:var(--charcoal);resize:none;line-height:1.4" disabled>慢病复购专享券（VIP满100减15）· 降温防护券（通用满80减10）· 积分加倍卡</textarea>
+                                    </div>
+                                    <div>
+                                        <span style="font-size:12px;color:var(--mid-gray)">预估券成本：</span>
+                                        <span style="font-size:12px;color:var(--charcoal);font-weight:600">¥18,400</span>
+                                        <span style="font-size:12px;color:var(--mid-gray);margin-left:12px">预估核销率：</span>
+                                        <span style="font-size:12px;color:var(--charcoal);font-weight:600">62%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="review-section">
+                                <div class="review-section-title">
+                                    <div class="review-check" onclick="toggleCheck(this)"></div>
+                                    触达话术
+                                </div>
+                                <div style="padding-left:24px">
+                                    <div style="margin-bottom:10px">
+                                        <div style="display:flex;align-items:center;margin-bottom:4px">
+                                            <span class="tag tag-gray" style="margin-right:8px">VIP</span>
+                                            <span style="font-size:11px;color:var(--mid-gray)">点击编辑话术</span>
+                                        </div>
+                                        <textarea id="review-script-vip" style="width:100%;height:60px;padding:8px;border:1px solid rgba(34,42,53,0.08);border-radius:6px;font-size:12px;color:var(--charcoal);resize:none;line-height:1.5;background:var(--light-gray)" disabled>王叔，明天气温骤降12℃，您的血压容易波动。降压药快吃完了，我帮您留了一份，店里还有货。注意保暖，有不舒服随时找我。</textarea>
+                                    </div>
+                                    <div>
+                                        <div style="display:flex;align-items:center;margin-bottom:4px">
+                                            <span class="tag tag-outline" style="margin-right:8px">普通</span>
+                                            <span style="font-size:11px;color:var(--mid-gray)">点击编辑话术</span>
+                                        </div>
+                                        <textarea id="review-script-normal" style="width:100%;height:60px;padding:8px;border:1px solid rgba(34,42,53,0.08);border-radius:6px;font-size:12px;color:var(--charcoal);resize:none;line-height:1.5;background:var(--light-gray)" disabled>降温提醒：未来48小时气温骤降，注意防寒保暖。相关防护好物已为您备好→</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="review-section">
+                                <div class="review-section-title">
+                                    <div class="review-check" onclick="toggleCheck(this)"></div>
+                                    门店补货
+                                </div>
+                                <div style="padding-left:24px">
+                                    <div style="margin-bottom:4px">
+                                        <input type="text" id="review-restock" value="已自动生成50家门店补货建议，其中12家门店需紧急补货" style="font-size:12px;border:none;background:transparent;color:var(--charcoal);width:400px" disabled>
+                                    </div>
+                                    <div>
+                                        <span style="font-size:12px;color:var(--mid-gray)">缺货风险SKU：</span>
+                                        <span style="font-size:12px;color:#e53e3e">缬沙坦胶囊、感冒灵颗粒</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="card" style="margin-bottom:16px">
+                            <div class="card-header">
+                                <span class="card-title">预估效果</span>
+                            </div>
+                            <div class="card-body">
+                                <div style="display:flex;flex-direction:column;gap:12px">
+                                    <div style="display:flex;justify-content:space-between;align-items:baseline">
+                                        <span style="font-size:12px;color:var(--mid-gray)">预计触达</span>
+                                        <span class="stat-value" style="font-size:20px">10,680</span>
+                                    </div>
+                                    <div style="display:flex;justify-content:space-between;align-items:baseline">
+                                        <span style="font-size:12px;color:var(--mid-gray)">预估转化率</span>
+                                        <span class="stat-value" style="font-size:20px">9.6%</span>
+                                    </div>
+                                    <div style="display:flex;justify-content:space-between;align-items:baseline">
+                                        <span style="font-size:12px;color:var(--mid-gray)">预估核销率</span>
+                                        <span class="stat-value" style="font-size:20px">62%</span>
+                                    </div>
+                                    <div style="display:flex;justify-content:space-between;align-items:baseline">
+                                        <span style="font-size:12px;color:var(--mid-gray)">预估GMV</span>
+                                        <span class="stat-value" style="font-size:20px">¥186K</span>
+                                    </div>
+                                    <div style="display:flex;justify-content:space-between;align-items:baseline">
+                                        <span style="font-size:12px;color:var(--mid-gray)">预估ROI</span>
+                                        <span class="stat-value" style="font-size:20px">3.2</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card" style="margin-bottom:16px">
+                            <div class="card-header">
+                                <span class="card-title">审核备注</span>
+                            </div>
+                            <div class="card-body">
+                                <textarea id="review-note" placeholder="添加审核备注或修改意见..." style="width:100%;height:80px;padding:10px;border:1px solid rgba(34,42,53,0.08);border-radius:6px;font-size:12px;color:var(--charcoal);resize:none;line-height:1.5;background:var(--light-gray)"></textarea>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+                                <button class="btn btn-dark" style="width:100%;justify-content:center;padding:12px" onclick="approveActivity()">
+                                    <i class="fas fa-check-circle" style="font-size:13px"></i> 审核通过并发布
+                                </button>
+                                <button class="btn btn-ghost" style="width:100%;justify-content:center;padding:12px" onclick="showToast('已退回修改')">
+                                    <i class="fas fa-pen" style="font-size:13px"></i> 退回修改
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 复盘看板 -->
+            <div class="sub-page" id="hq-analytics">
+                <div class="card" style="margin-bottom:16px">
+                    <div class="card-header">
+                        <span class="card-title"><i class="fas fa-robot" style="font-size:12px;margin-right:6px;color:var(--mid-gray)"></i>AI 活动概要</span>
+                        <div style="display:flex;gap:8px">
+                            <span class="tag tag-dark">降温防护·慢病关怀</span>
+                            <button class="btn btn-ghost btn-sm" onclick="openDetailedAnalytics()">
+                                <i class="fas fa-external-link-alt" style="font-size:10px"></i> 详细复盘
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div style="font-size:13px;line-height:1.7;color:var(--charcoal);margin-bottom:12px">
+                            <strong style="font-weight:600">本次「降温防护·慢病关怀」活动整体表现超预期，核心指标全面达标。</strong>转化率 12.8% 与核销率 67.4% 分别高出预估 3.2 和 7.4 个百分点，拉动活动 ROI 达 3.4x（目标 2.8x）。
+                        </div>
+                        <div style="margin-bottom:12px">
+                            <div style="font-size:11px;font-weight:600;color:var(--charcoal);margin-bottom:4px;display:flex;align-items:center;gap:4px">
+                                <i class="fas fa-arrow-up" style="color:#28c840;font-size:10px"></i> 正向归因
+                            </div>
+                            <div style="font-size:12px;color:var(--mid-gray);line-height:1.6;padding-left:14px">
+                                企微私聊对 VIP 会员的触达效率极高（打开率 82%，转化率 18.7%），是本次超预期的核心引擎；降压药+护肝片+鱼油组合连带率达 42%，远超行业均值，贡献主要毛利增量。
+                            </div>
+                        </div>
+                        <div style="margin-bottom:12px">
+                            <div style="font-size:11px;font-weight:600;color:var(--charcoal);margin-bottom:4px;display:flex;align-items:center;gap:4px">
+                                <i class="fas fa-alert-circle" style="color:#e53e3e;font-size:10px"></i> 关键瓶颈
+                            </div>
+                            <div style="font-size:12px;color:var(--mid-gray);line-height:1.6;padding-left:14px">
+                                5 家门店核心降压药断货，拖累该部分转化率仅 5% 左右，预估流失 GMV 约 ¥8,200；普通会员小程序通知「点击」环节流失率达 52%，卡片吸引力待优化。
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size:11px;font-weight:600;color:var(--charcoal);margin-bottom:4px;display:flex;align-items:center;gap:4px">
+                                <i class="fas fa-lightbulb" style="color:#febc2e;font-size:10px"></i> 核心建议
+                            </div>
+                            <div style="font-size:12px;color:var(--mid-gray);line-height:1.6;padding-left:14px">
+                                固化「VIP 企微 + 药品组合」策略模板；将「活动审核通过即触发自动补货」纳入系统必选项；优化小程序卡片首图与标题，针对普通会员增加价格敏感型话术。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="kpi-grid" style="margin-bottom:16px">
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="kpi-reach">10,680</div>
+                        <div class="kpi-label">触达人数</div>
+                        <div class="kpi-change"><i class="fas fa-arrow-up" style="font-size:9px"></i> +12%</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="kpi-open">68%</div>
+                        <div class="kpi-label">打开率</div>
+                        <div class="kpi-change"><i class="fas fa-arrow-up" style="font-size:9px"></i> +23%</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="kpi-conv">12.8%</div>
+                        <div class="kpi-label">转化率</div>
+                        <div class="kpi-change"><i class="fas fa-arrow-up" style="font-size:9px"></i> +3.2%</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="kpi-redeem">67.4%</div>
+                        <div class="kpi-label">核销率</div>
+                        <div class="kpi-change"><i class="fas fa-arrow-up" style="font-size:9px"></i> +8.1%</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" id="kpi-roi">3.4</div>
+                        <div class="kpi-label">活动ROI</div>
+                        <div class="kpi-change"><i class="fas fa-arrow-up" style="font-size:9px"></i> +0.8</div>
+                    </div>
+                </div>
+                <div class="hq-grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">转化漏斗</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="funnel-chart" id="funnelChart">
+                                <div class="funnel-row">
+                                    <span class="funnel-label">触达</span>
+                                    <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:100%"><span class="funnel-bar-val">10,680</span></div></div>
+                                </div>
+                                <div class="funnel-row">
+                                    <span class="funnel-label">打开</span>
+                                    <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:68%"><span class="funnel-bar-val">7,262</span></div></div>
+                                </div>
+                                <div class="funnel-row">
+                                    <span class="funnel-label">点击</span>
+                                    <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:42%"><span class="funnel-bar-val">4,486</span></div></div>
+                                </div>
+                                <div class="funnel-row">
+                                    <span class="funnel-label">下单</span>
+                                    <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:18%"><span class="funnel-bar-val">1,367</span></div></div>
+                                </div>
+                                <div class="funnel-row">
+                                    <span class="funnel-label">核销</span>
+                                    <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:12%"><span class="funnel-bar-val">921</span></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">门店Top5</span>
+                        </div>
+                        <div class="card-body" style="padding:0">
+                            <table class="restock-table">
+                                <thead><tr><th>门店</th><th>核销</th><th>GMV</th><th>转化</th></tr></thead>
+                                <tbody>
+                                    <tr><td style="font-weight:500">中山路店</td><td class="mono">128</td><td class="mono">¥24.6K</td><td class="mono">16.2%</td></tr>
+                                    <tr><td style="font-weight:500">人民广场店</td><td class="mono">96</td><td class="mono">¥18.8K</td><td class="mono">14.7%</td></tr>
+                                    <tr><td style="font-weight:500">解放路店</td><td class="mono">84</td><td class="mono">¥15.2K</td><td class="mono">13.8%</td></tr>
+                                    <tr><td style="font-weight:500">和平街店</td><td class="mono">72</td><td class="mono">¥12.8K</td><td class="mono">12.1%</td></tr>
+                                    <tr><td style="font-weight:500">建设路店</td><td class="mono">65</td><td class="mono">¥11.4K</td><td class="mono">11.6%</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 2. 门店店长工作台 ==================== -->
+        <div class="role-panel" id="panel-mgr">
+            <div class="tab-bar" id="mgrTabs">
+                <button class="tab-item active" data-tab="mgr-task" onclick="switchMgrTab('mgr-task')">今日任务</button>
+                <button class="tab-item" data-tab="mgr-restock" onclick="switchMgrTab('mgr-restock')">补货建议</button>
+                <button class="tab-item" data-tab="mgr-board" onclick="switchMgrTab('mgr-board')">门店看板</button>
+            </div>
+
+            <!-- 今日任务 -->
+            <div class="sub-page active" id="mgr-task">
+                <div class="mgr-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title"><i class="fas fa-sun" style="font-size:12px;margin-right:6px;color:var(--mid-gray)"></i>今日晨报 · 中山路店</span>
+                            <span style="font-family:var(--font-mono);font-size:11px;color:var(--mid-gray)">2026.03.15</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="task-item">
+                                <div class="task-priority urgent"></div>
+                                <div class="task-info">
+                                    <div class="task-name">降温防护活动 · 紧急触达</div>
+                                    <div class="task-desc">总部已下发，需今日完成86位VIP会员关怀</div>
+                                </div>
+                                <button class="btn btn-dark btn-xs" onclick="showToast('已分配至店员')">分配</button>
+                            </div>
+                            <div class="task-item">
+                                <div class="task-priority urgent"></div>
+                                <div class="task-info">
+                                    <div class="task-name">缬沙坦胶囊库存预警</div>
+                                    <div class="task-desc">当前库存12盒，低于安全线，建议补货80盒</div>
+                                </div>
+                                <button class="btn btn-dark btn-xs" onclick="confirmRestock(this)">确认补货</button>
+                            </div>
+                            <div class="task-item">
+                                <div class="task-priority normal"></div>
+                                <div class="task-info">
+                                    <div class="task-name">5位慢病会员复购窗口</div>
+                                    <div class="task-desc">3天内预计断药，需尽快触达</div>
+                                </div>
+                                <button class="btn btn-ghost btn-xs" onclick="showToast('已加入店员任务')">下发</button>
+                            </div>
+                            <div class="task-item">
+                                <div class="task-priority normal"></div>
+                                <div class="task-info">
+                                    <div class="task-name">3位新会员加微邀请</div>
+                                    <div class="task-desc">昨日至店购药未加企微</div>
+                                </div>
+                                <button class="btn btn-ghost btn-xs" onclick="showToast('已加入店员任务')">下发</button>
+                            </div>
+                            <div class="task-item">
+                                <div class="task-priority low"></div>
+                                <div class="task-info">
+                                    <div class="task-name">昨日2条咨询未回复</div>
+                                    <div class="task-desc">会员企微留言待跟进</div>
+                                </div>
+                                <button class="btn btn-ghost btn-xs" onclick="showToast('已提醒店员')">提醒</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">重点会员</span>
+                            <span class="tag tag-dark">5位</span>
+                        </div>
+                        <div class="card-body" style="padding:0">
+                            <div style="padding:12px 16px;border-bottom:1px solid rgba(34,42,53,0.04);display:flex;align-items:center;gap:10px;cursor:pointer" onclick="switchRole('emp')">
+                                <div class="wecom-avatar">王</div>
+                                <div style="flex:1">
+                                    <div style="font-size:13px;font-weight:600;color:var(--charcoal)">王建国</div>
+                                    <div style="font-size:11px;color:var(--mid-gray)">钻石VIP · 高血压 · 复购窗口剩余2天</div>
+                                </div>
+                                <span class="restock-risk risk-high">紧急</span>
+                            </div>
+                            <div style="padding:12px 16px;border-bottom:1px solid rgba(34,42,53,0.04);display:flex;align-items:center;gap:10px">
+                                <div class="wecom-avatar" style="background:var(--mid-gray)">李</div>
+                                <div style="flex:1">
+                                    <div style="font-size:13px;font-weight:600;color:var(--charcoal)">李秀芳</div>
+                                    <div style="font-size:11px;color:var(--mid-gray)">金卡VIP · 糖尿病 · 复购窗口剩余3天</div>
+                                </div>
+                                <span class="restock-risk risk-mid">关注</span>
+                            </div>
+                            <div style="padding:12px 16px;border-bottom:1px solid rgba(34,42,53,0.04);display:flex;align-items:center;gap:10px">
+                                <div class="wecom-avatar" style="background:var(--mid-gray)">赵</div>
+                                <div style="flex:1">
+                                    <div style="font-size:13px;font-weight:600;color:var(--charcoal)">赵文伯</div>
+                                    <div style="font-size:11px;color:var(--mid-gray)">金卡VIP · 冠心病 · 降温影响</div>
+                                </div>
+                                <span class="restock-risk risk-mid">关注</span>
+                            </div>
+                            <div style="padding:12px 16px;border-bottom:1px solid rgba(34,42,53,0.04);display:flex;align-items:center;gap:10px">
+                                <div class="wecom-avatar" style="background:#c0c0c0">陈</div>
+                                <div style="flex:1">
+                                    <div style="font-size:13px;font-weight:600;color:var(--charcoal)">陈美兰</div>
+                                    <div style="font-size:11px;color:var(--mid-gray)">普通会员 · 哮喘 · 过敏史</div>
+                                </div>
+                                <span class="restock-risk risk-low">常规</span>
+                            </div>
+                            <div style="padding:12px 16px;display:flex;align-items:center;gap:10px">
+                                <div class="wecom-avatar" style="background:#c0c0c0">张</div>
+                                <div style="flex:1">
+                                    <div style="font-size:13px;font-weight:600;color:var(--charcoal)">张小宝</div>
+                                    <div style="font-size:11px;color:var(--mid-gray)">儿童会员 · 过敏史 · 家长需提醒</div>
+                                </div>
+                                <span class="restock-risk risk-low">常规</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">今日重点品类</span>
+                        </div>
+                        <div class="card-body">
+                            <div style="display:flex;flex-direction:column;gap:10px">
+                                <div style="display:flex;align-items:center;justify-content:space-between">
+                                    <span style="font-size:12px;font-weight:500;color:var(--charcoal)">降压药</span>
+                                    <span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:#e53e3e">库存偏低</span>
+                                </div>
+                                <div style="display:flex;align-items:center;justify-content:space-between">
+                                    <span style="font-size:12px;font-weight:500;color:var(--charcoal)">感冒药</span>
+                                    <span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:#e53e3e">库存偏低</span>
+                                </div>
+                                <div style="display:flex;align-items:center;justify-content:space-between">
+                                    <span style="font-size:12px;font-weight:500;color:var(--charcoal)">降糖药</span>
+                                    <span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--mid-gray)">充足</span>
+                                </div>
+                                <div style="display:flex;align-items:center;justify-content:space-between">
+                                    <span style="font-size:12px;font-weight:500;color:var(--charcoal)">心血管药</span>
+                                    <span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--mid-gray)">充足</span>
+                                </div>
+                                <div style="display:flex;align-items:center;justify-content:space-between">
+                                    <span style="font-size:12px;font-weight:500;color:var(--charcoal)">口罩/防护</span>
+                                    <span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--mid-gray)">充足</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 补货建议 -->
+            <div class="sub-page" id="mgr-restock">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">智能补货建议 · 中山路店</span>
+                        <div style="display:flex;gap:8px">
+                            <button class="btn btn-ghost btn-sm" onclick="showToast('已导出补货清单')">导出</button>
+                            <button class="btn btn-dark btn-sm" onclick="batchConfirmRestock()">一键确认全部</button>
+                        </div>
+                    </div>
+                    <div class="card-body" style="padding:0">
+                        <table class="restock-table">
+                            <thead>
+                                <tr><th>SKU</th><th>当前库存</th><th>7日预测</th><th>建议补货</th><th>风险</th><th>依据</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="font-weight:500">缬沙坦胶囊</td>
+                                    <td class="mono">12盒</td><td class="mono">68盒</td><td class="mono" style="color:var(--charcoal);font-weight:700">+80盒</td>
+                                    <td><span class="restock-risk risk-high">紧急</span></td>
+                                    <td style="font-size:11px;color:var(--mid-gray)">降温+活动+复购</td>
+                                    <td><button class="btn btn-dark btn-xs" onclick="confirmRestock(this)">确认</button></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight:500">感冒灵颗粒</td>
+                                    <td class="mono">18盒</td><td class="mono">52盒</td><td class="mono" style="color:var(--charcoal);font-weight:700">+50盒</td>
+                                    <td><span class="restock-risk risk-high">紧急</span></td>
+                                    <td style="font-size:11px;color:var(--mid-gray)">降温+销量异动</td>
+                                    <td><button class="btn btn-dark btn-xs" onclick="confirmRestock(this)">确认</button></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight:500">氨氯地平片</td>
+                                    <td class="mono">45盒</td><td class="mono">72盒</td><td class="mono" style="color:var(--charcoal);font-weight:700">+40盒</td>
+                                    <td><span class="restock-risk risk-mid">关注</span></td>
+                                    <td style="font-size:11px;color:var(--mid-gray)">活动驱动</td>
+                                    <td><button class="btn btn-dark btn-xs" onclick="confirmRestock(this)">确认</button></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight:500">板蓝根颗粒</td>
+                                    <td class="mono">86盒</td><td class="mono">48盒</td><td class="mono" style="color:var(--mid-gray)">—</td>
+                                    <td><span class="restock-risk risk-low">充足</span></td>
+                                    <td style="font-size:11px;color:var(--mid-gray)">库存充裕</td>
+                                    <td><span style="font-size:11px;color:var(--mid-gray)">无需补货</span></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight:500">速效救心丸</td>
+                                    <td class="mono">38盒</td><td class="mono">56盒</td><td class="mono" style="color:var(--charcoal);font-weight:700">+28盒</td>
+                                    <td><span class="restock-risk risk-mid">关注</span></td>
+                                    <td style="font-size:11px;color:var(--mid-gray)">降温+心血管</td>
+                                    <td><button class="btn btn-dark btn-xs" onclick="confirmRestock(this)">确认</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 门店看板 -->
+            <div class="sub-page" id="mgr-board">
+                <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+                    <div class="kpi-card">
+                        <div class="kpi-value" style="font-size:24px">128</div>
+                        <div class="kpi-label">今日核销</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" style="font-size:24px">¥24.6K</div>
+                        <div class="kpi-label">今日销售额</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" style="font-size:24px">2</div>
+                        <div class="kpi-label">缺货风险SKU</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value" style="font-size:24px">96%</div>
+                        <div class="kpi-label">任务完成率</div>
+                    </div>
+                </div>
+                <div class="mgr-grid-2">
+                    <div class="card">
+                        <div class="card-header"><span class="card-title">7日销售趋势</span></div>
+                        <div class="card-body">
+                            <canvas id="salesChart" width="600" height="200"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><span class="card-title">会员反馈</span></div>
+                        <div class="card-body">
+                            <div style="display:flex;flex-direction:column;gap:10px">
+                                <div style="padding:10px;background:var(--light-gray);border-radius:8px">
+                                    <div style="font-size:12px;font-weight:500;color:var(--charcoal)">王建国</div>
+                                    <div style="font-size:11px;color:var(--mid-gray);margin-top:2px">"药师提醒很及时，降压药正好快吃完了"</div>
+                                </div>
+                                <div style="padding:10px;background:var(--light-gray);border-radius:8px">
+                                    <div style="font-size:12px;font-weight:500;color:var(--charcoal)">李秀芳</div>
+                                    <div style="font-size:11px;color:var(--mid-gray);margin-top:2px">"降糖药送药上门很方便，下次还用"</div>
+                                </div>
+                                <div style="padding:10px;background:var(--light-gray);border-radius:8px">
+                                    <div style="font-size:12px;font-weight:500;color:var(--charcoal)">赵文伯</div>
+                                    <div style="font-size:11px;color:var(--mid-gray);margin-top:2px">"降温提醒贴心，就是希望多些心血管科普"</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 3. 店员企微侧边栏 ==================== -->
+        <div class="role-panel" id="panel-emp">
+            <div class="emp-layout">
+                <!-- 左侧：会员列表 -->
+                <div class="wecom-sidebar">
+                    <div class="wecom-header">
+                        <span class="wecom-title">今日待关怀</span>
+                        <span class="tag tag-dark">6位</span>
+                    </div>
+                    <input type="text" class="wecom-search" placeholder="搜索会员姓名/标签...">
+                    <div class="wecom-list">
+                        <div class="wecom-member active" onclick="selectMember(0)">
+                            <div class="wecom-avatar">王</div>
+                            <div class="wecom-member-info">
+                                <div class="wecom-member-name">王建国</div>
+                                <div class="wecom-member-tag">高血压VIP · 复购窗口第2天</div>
+                            </div>
+                            <div class="wecom-member-dot"></div>
+                        </div>
+                        <div class="wecom-member" onclick="selectMember(1)">
+                            <div class="wecom-avatar" style="background:var(--mid-gray)">李</div>
+                            <div class="wecom-member-info">
+                                <div class="wecom-member-name">李秀芳</div>
+                                <div class="wecom-member-tag">糖尿病VIP · 复购窗口第3天</div>
+                            </div>
+                            <div class="wecom-member-dot"></div>
+                        </div>
+                        <div class="wecom-member" onclick="selectMember(2)">
+                            <div class="wecom-avatar" style="background:var(--mid-gray)">赵</div>
+                            <div class="wecom-member-info">
+                                <div class="wecom-member-name">赵文伯</div>
+                                <div class="wecom-member-tag">冠心病VIP · 降温影响</div>
+                            </div>
+                        </div>
+                        <div class="wecom-member" onclick="selectMember(3)">
+                            <div class="wecom-avatar" style="background:#c0c0c0">陈</div>
+                            <div class="wecom-member-info">
+                                <div class="wecom-member-name">陈美兰</div>
+                                <div class="wecom-member-tag">哮喘 · 过敏史</div>
+                            </div>
+                        </div>
+                        <div class="wecom-member" onclick="selectMember(4)">
+                            <div class="wecom-avatar" style="background:#c0c0c0">张</div>
+                            <div class="wecom-member-info">
+                                <div class="wecom-member-name">张小宝(家长)</div>
+                                <div class="wecom-member-tag">儿童 · 过敏史</div>
+                            </div>
+                        </div>
+                        <div class="wecom-member" onclick="selectMember(5)">
+                            <div class="wecom-avatar" style="background:#c0c0c0">刘</div>
+                            <div class="wecom-member-info">
+                                <div class="wecom-member-name">刘大勇</div>
+                                <div class="wecom-member-tag">高血压 · 复购窗口第5天</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧：会员详情 -->
+                <div class="member-detail" id="memberDetail">
+                    <div class="member-header">
+                        <div class="member-top">
+                            <div class="member-avatar-lg">王</div>
+                            <div>
+                                <div class="member-name-lg">王建国</div>
+                                <div class="member-tags">
+                                    <span class="tag tag-dark">钻石VIP</span>
+                                    <span class="tag tag-gray">高血压</span>
+                                    <span class="tag tag-gray">复购窗口</span>
+                                    <span class="tag tag-outline">降温关怀</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="member-alert">
+                            <div class="member-alert-icon"><i class="fas fa-triangle-exclamation"></i></div>
+                            <div class="member-alert-text">
+                                <strong>用药禁忌：</strong>对青霉素过敏 · 正在服用氨氯地平 · 禁止推荐含麻黄碱类感冒药（会导致血压升高）
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 购药时间线 -->
+                    <div style="padding:16px 0">
+                        <div style="padding:0 20px;margin-bottom:10px">
+                            <span class="section-label" style="margin-bottom:0">购药记录</span>
+                        </div>
+                        <div class="timeline-mini">
+                            <div class="timeline-mini-item">
+                                <div class="timeline-mini-dot"></div>
+                                <div class="timeline-mini-text"><strong>2月28日</strong> 氨氯地平片 x2盒 · 中山路店</div>
+                            </div>
+                            <div class="timeline-mini-item">
+                                <div class="timeline-mini-dot" style="background:var(--mid-gray)"></div>
+                                <div class="timeline-mini-text"><strong>1月29日</strong> 氨氯地平片 x2盒 · 线上配送</div>
+                            </div>
+                            <div class="timeline-mini-item">
+                                <div class="timeline-mini-dot" style="background:var(--mid-gray)"></div>
+                                <div class="timeline-mini-text"><strong>12月30日</strong> 氨氯地平片 x2盒 + 鱼油 x1 · 中山路店</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 推荐话术 -->
+                    <div style="margin:12px 20px">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                            <span class="script-box-label" style="position:static;background:none;color:var(--mid-gray);padding:0;font-size:11px">AI推荐话术</span>
+                            <div style="display:flex;gap:4px">
+                                <button class="btn btn-ghost btn-xs" onclick="resetScript()">
+                                    <i class="fas fa-redo" style="font-size:9px"></i> 重置
+                                </button>
+                                <button class="btn btn-dark btn-xs" onclick="saveScript()">
+                                    <i class="fas fa-save" style="font-size:9px"></i> 保存
+                                </button>
+                            </div>
+                        </div>
+                        <textarea id="scriptEditor" style="width:100%;height:100px;padding:12px;border-radius:8px;border:1px solid rgba(34,42,53,0.1);background:var(--light-gray);font-family:var(--font-body);font-size:13px;color:var(--charcoal);resize:none;line-height:1.6" placeholder="在此编辑话术...">王叔，明天气温骤降12℃，您的血压容易波动。降压药快吃完了，我帮您留意了库存，中山路店还有货。注意保暖，有不舒服随时找我。</textarea>
+                        <div style="display:flex;gap:4px;margin-top:8px;flex-wrap:wrap">
+                            <button class="btn btn-xs" style="background:rgba(34,42,53,0.06);color:var(--mid-gray);font-weight:500" onclick="adjustTone('warm')">
+                                <i class="fas fa-heart" style="font-size:9px"></i> 更亲切
+                            </button>
+                            <button class="btn btn-xs" style="background:rgba(34,42,53,0.06);color:var(--mid-gray);font-weight:500" onclick="adjustTone('professional')">
+                                <i class="fas fa-briefcase" style="font-size:9px"></i> 更专业
+                            </button>
+                            <button class="btn btn-xs" style="background:rgba(34,42,53,0.06);color:var(--mid-gray);font-weight:500" onclick="adjustTone('concise')">
+                                <i class="fas fa-compress" style="font-size:9px"></i> 更简洁
+                            </button>
+                            <button class="btn btn-xs" style="background:rgba(34,42,53,0.06);color:var(--mid-gray);font-weight:500" onclick="adjustTone('detailed')">
+                                <i class="fas fa-expand" style="font-size:9px"></i> 更详细
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 可用券 -->
+                    <div style="padding:16px 20px">
+                        <div class="section-label" style="margin-bottom:8px">可用优惠券</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <div style="padding:8px 12px;background:var(--charcoal);color:var(--white);border-radius:8px;font-size:11px;font-weight:600">
+                                满100减15 · VIP专享
+                            </div>
+                            <div style="padding:8px 12px;background:var(--light-gray);color:var(--charcoal);border-radius:8px;font-size:11px;font-weight:500">
+                                满编0减10 · 降温防护
+                            </div>
+                            <div style="padding:8px 12px;background:var(--light-gray);color:var(--charcoal);border-radius:8px;font-size:11px;font-weight:500">
+                                积分x2 · 7日有效
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 关联推荐 -->
+                    <div style="padding:0 20px 16px">
+                        <div class="section-label" style="margin-bottom:8px">关联推荐</div>
+                        <div style="display:flex;gap:8px">
+                            <div style="flex:1;padding:10px;background:var(--light-gray);border-radius:8px;text-align:center">
+                                <div style="font-size:18px;margin-bottom:4px"><i class="fas fa-pills"></i></div>
+                                <div style="font-size:11px;font-weight:600;color:var(--charcoal)">氨氯地平</div>
+                                <div style="font-size:10px;color:var(--mid-gray)">主药复购</div>
+                            </div>
+                            <div style="flex:1;padding:10px;background:var(--light-gray);border-radius:8px;text-align:center">
+                                <div style="font-size:18px;margin-bottom:4px"><i class="fas fa-capsules"></i></div>
+                                <div style="font-size:11px;font-weight:600;color:var(--charcoal)">护肝片</div>
+                                <div style="font-size:10px;color:var(--mid-gray)">辅药推荐</div>
+                            </div>
+                            <div style="flex:1;padding:10px;background:var(--light-gray);border-radius:8px;text-align:center">
+                                <div style="font-size:18px;margin-bottom:4px"><i class="fas fa-fish"></i></div>
+                                <div style="font-size:11px;font-weight:600;color:var(--charcoal)">深海鱼油</div>
+                                <div style="font-size:10px;color:var(--mid-gray)">保健连带</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div style="padding:16px 20px;border-top:1px solid rgba(34,42,53,0.06);display:flex;gap:8px">
+                        <button class="btn btn-dark" style="flex:1;justify-content:center" id="sendCareBtn" onclick="sendCare()">
+                            <i class="fas fa-paper-plane" style="font-size:11px"></i> 发送关怀卡片
+                        </button>
+                        <button class="btn btn-ghost" onclick="showToast('已标记稍后处理')">
+                            <i class="fas fa-clock" style="font-size:11px"></i> 稍后
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+   <!-- ==================== 4. 会员端 ==================== -->
+        <div class="role-panel" id="panel-member">
+            <div class="member-app-layout">
+                <!-- 手机模拟 -->
+                <div class="phone-frame">
+                    <div class="phone-status">9:41</div>
+                    <div class="phone-nav">
+                        <div class="phone-nav-back"><i class="fas fa-chevron-left"></i></div>
+                        <div class="phone-nav-title">陈药师 · 中山路店</div>
+                        <i class="fas fa-ellipsis" style="color:var(--mid-gray);font-size:14px"></i>
+                    </div>
+                    <div class="phone-body" id="phoneBody">
+                        <div class="msg-container" id="msgContainer">
+                            <div class="msg-date">今天 14:28</div>
+                            <div class="msg-bubble-row">
+                                <div class="msg-avatar-sm">陈</div>
+                                <div>
+                                    <div class="msg-bubble other">王叔，明天气温骤降12℃，您的血压容易波动。降压药快吃完了，我帮您留意了库存，中山路店还有货。注意保暖，有不舒服随时找我。</div>
+                                    <!-- 小程序卡片 -->
+                                    <div class="mini-card" id="miniCard">
+                                        <div class="mini-card-header">
+                                            <div class="mini-card-logo"><i class="fas fa-pills" style="font-size:8px"></i></div>
+                                            <div class="mini-card-brand">XX大药房</div>
+                                        </div>
+                                        <div class="mini-card-body">
+                                            <div class="mini-card-title">降温防护 · 慢病复购专享</div>
+                                            <div class="mini-card-desc">您的降压药即将用完，为您预留库存+专属优惠</div>
+                                            <div class="mini-card-products">
+                                                <div class="mini-card-product">
+                                                    <div class="mini-card-product-icon"><i class="fas fa-pills"></i></div>
+                                                    <div class="mini-card-product-name">氨氯地平</div>
+                                                    <div class="mini-card-product-price">¥28.5</div>
+                                                </div>
+                                                <div class="mini-card-product">
+                                                    <div class="mini-card-product-icon"><i class="fas fa-capsules"></i></div>
+                                                    <div class="mini-card-product-name">护肝片</div>
+                                                    <div class="mini-card-product-price">¥45.0</div>
+                                                </div>
+                                                <div class="mini-card-product">
+                                                    <div class="mini-card-product-icon"><i class="fas fa-fish"></i></div>
+                                                    <div class="mini-card-product-name">深海鱼油</div>
+                                                    <div class="mini-card-product-price">¥68.0</div>
+                                                </div>
+                                            </div>
+                                            <button class="mini-card-btn" id="miniCardBtn" onclick="memberClickCard()">立即查看</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧说明 -->
+                <div class="member-desc-panel">
+                    <div class="desc-card">
+                        <div class="desc-card-title">当前场景</div>
+                        <div class="desc-card-text">
+                            会员王建国收到了专属药师陈药师通过企微发送的关怀消息。消息包含个性化健康提醒和小程序服务卡片，点击卡片可直接查看药品组合、领取优惠券、选择到店自提或送药上门。
+                        </div>
+                    </div>
+                    <div class="desc-card">
+                        <div class="desc-card-title">与传统触达的差异</div>
+                        <div class="desc-card-text">
+                            <div style="margin-bottom:8px"><strong>发送者身份：</strong>专属药师（有社交羁绊）而非系统机器人</div>
+                            <div style="margin-bottom:8px"><strong>信息载体：</strong>小程序服务卡片而非纯文本+短链接</div>
+                                            <div style="margin-bottom:8px"><strong>业务逻辑：</strong>"我来提醒您健康"而非"我要卖您药"</div>
+                        <div><strong>互动性：</strong>随时可回复咨询，不是死胡同</div>
+                        </div>
+                    </div>
+                    <div class="desc-card" id="memberActionCard" style="display:none">
+                        <div class="desc-card-title">操作模拟</div>
+                        <div class="desc-card-text" id="memberActionText"></div>
+                        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px" id="memberActions"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        /* ========== 全局状态 ========== */
+        let currentRole = 'hq';
+        let currentStep = 0;
+        let isGenerating = false;
+        let genTimer = null;
+
+        /* ========== 角色切换 ========== */
+        function switchRole(role) {
+            currentRole = role;
+            document.querySelectorAll('.role-tab').forEach(t => {
+                t.classList.toggle('active', t.dataset.role === role);
+            });
+            document.querySelectorAll('.role-panel').forEach(p => {
+                p.classList.remove('active');
+            });
+            document.getElementById('panel-' + role).classList.add('active');
+
+            // 更新用户名
+            const names = { hq: '张运营', mgr: '王店长', emp: '陈药师', member: '王建国' };
+            document.getElementById('currentUserName').innerHTML =
+                `<i class="fas fa-circle-user" style="font-size:16px;color:var(--mid-gray)"></i> ${names[role]}`;
+
+            // 通知点
+            const notifDot = document.getElementById('notifDot');
+            notifDot.style.display = (role === 'hq') ? 'block' : 'none';
+
+            // 自动推进流程步骤
+            const stepMap = { hq: 0, mgr: 3, emp: 4, member: 5 };
+            if (stepMap[role] !== undefined) {
+                updateFlowSteps(stepMap[role]);
+            }
+        }
+
+        /* ========== 流程步骤 ========== */
+        function updateFlowSteps(targetStep) {
+            currentStep = Math.max(currentStep, targetStep);
+            document.querySelectorAll('.flow-step').forEach((s, i) => {
+                s.classList.remove('active', 'done');
+                if (i < currentStep) s.classList.add('done');
+                if (i === currentStep) s.classList.add('active');
+            });
+            document.querySelectorAll('.flow-connector').forEach((c, i) => {
+                c.classList.toggle('done', i < currentStep);
+            });
+        }
+
+        function goStep(step) {
+            currentStep = step;
+            document.querySelectorAll('.flow-step').forEach((s, i) => {
+                s.classList.remove('active', 'done');
+                if (i < step) s.classList.add('done');
+                if (i === step) s.classList.add('active');
+            });
+            document.querySelectorAll('.flow-connector').forEach((c, i) => {
+                c.classList.toggle('done', i < step);
+            });
+
+            // 自动切到对应角色
+            const roleMap = { 0:'hq', 1:'hq', 2:'hq', 3:'mgr', 4:'emp', 5:'member', 6:'hq' };
+            if (roleMap[step]) {
+                switchRole(roleMap[step]);
+                // 切到对应子页
+                if (step === 1) switchHQTab('hq-gen');
+                if (step === 2) switchHQTab('hq-review');
+                if (step === 3) switchMgrTab('mgr-task');
+                if (step === 6) switchHQTab('hq-analytics');
+            }
+        }
+
+        /* ========== HQ子页切换 ========== */
+        function switchHQTab(tab) {
+            document.querySelectorAll('#hqTabs .tab-item').forEach(t => {
+                t.classList.toggle('active', t.dataset.tab === tab);
+            });
+            ['hq-home','hq-gen','hq-review','hq-analytics'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('active', id === tab);
+            });
+        }
+
+        /* ========== Mgr子页切换 ========== */
+        function switchMgrTab(tab) {
+            document.querySelectorAll('#mgrTabs .tab-item').forEach(t => {
+                t.classList.toggle('active', t.dataset.tab === tab);
+            });
+            ['mgr-task','mgr-restock','mgr-board'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('active', id === tab);
+            });
+            if (tab === 'mgr-board') drawSalesChart();
+        }
+
+        /* ========== AI生成 ========== */
+        const genText = `感知信号：华东区域降温8-12℃（气象API · 2分钟前）
+                  过敏就诊趋势+32%（疾控数据）
+                  降压药销量环比+45%（POS异动）
+
+人群圈选：匹配标签 [高血压] [糖尿病] [冠心病] [哮喘] [过敏史]
+  → 圈选 12,840 人 | 频控排除 2,160 人 | 实际触达 10,680 人
+  → VIP会员 3,420 人 → 企微私聊
+  → 普通会员 7,260 人 → 小程序通知
+
+商品匹配：
+  核心：氨氯地平片（降压·毛利32%·库存充足）
+  核心：缬沙坦胶囊（降压·毛利28%·库存偏低⚠️）
+  关联：速效救心丸（心血管·毛利35%）
+  关联：板蓝根颗粒（感冒·毛利40%）
+  场景：感冒灵颗粒（感冒·毛利38%·库存偏低⚠️）
+  保健：深海鱼油（心血管保健·毛利45%）
+
+券包策略：
+  VIP专享：满100减15 + 积分x2 · 预估核销率68%
+  通用：满80减10 · 预估核销率52%
+  预估券成本：¥18,400
+
+话术生成：
+  VIP → "王叔，明天气温骤降12℃，您的血压容易波动。
+          降压药快吃完了，我帮您留意了库存，
+          中山路店还有货。注意保暖，有不舒服随时找我。"
+  普通 → "降温提醒：未来48小时气温骤降，
+          注意防寒保暖。相关防护好物已为您备好→"
+
+门店补货：50家门店已生成补货建议
+  紧急补货：12家门店 · 缬沙坦/感冒灵
+  常规补货：23家门店 · 氨氯地平/速效救心丸
+
+预估效果：转化率9.6% · 核销率62% · ROI 3.2 · GMV ¥186K
+
+方案生成完毕 · 等待运营审核`;
+
+        function generateActivity() {
+            if (isGenerating) return;
+            isGenerating = true;
+
+            const btn = document.getElementById('genBtn');
+            btn.disabled = true;
+
+            const output = document.getElementById('aiGenOutput');
+            output.innerHTML = '';
+            let idx = 0;
+
+            genTimer = setInterval(() => {
+                if (idx < genText.length) {
+                    const ch = genText[idx];
+                    if (ch === '\n') {
+                        output.innerHTML += '<br>';
+                    } else {
+                        output.innerHTML += ch;
+                    }
+                    idx++;
+                } else {
+                    clearInterval(genTimer);
+                    isGenerating = false;
+                    btn.disabled = false;
+                    output.innerHTML += '<span class="ai-cursor"></span>';
+                    showToast('活动方案生成完成，请前往审核');
+                    updateFlowSteps(1);
+                }
+            }, 12);
+        }
+
+        function resetGen() {
+            if (genTimer) clearInterval(genTimer);
+            isGenerating = false;
+            document.getElementById('aiGenOutput').innerHTML =
+                '<span style="opacity:0.5">// 点击"生成方案"启动智能体...</span>';
+            document.getElementById('genBtn').disabled = false;
+        }
+
+        /* ========== 活动选择 ========== */
+        function selectActivity(el) {
+            document.querySelectorAll('.activity-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        /* ========== 打开详细复盘页面 ========== */
+        function openDetailedAnalytics() {
+            window.open('数据复盘.html', '_blank');
+            showToast('正在打开详细数据复盘页面...');
+        }
+
+        /* ========== 审核页编辑模式 ========== */
+        let reviewEditMode = false;
+        
+        function toggleEditMode() {
+            reviewEditMode = !reviewEditMode;
+            const editBtn = document.querySelector('#hq-review .btn-ghost.btn-xs');
+            const editableFields = [
+                'review-trigger', 'review-tags', 'review-skus', 'review-stock',
+                'review-coupons', 'review-script-vip', 'review-script-normal', 'review-restock'
+            ];
+            
+            editableFields.forEach(id => {
+                const field = document.getElementById(id);
+                if (field) {
+                    field.disabled = !reviewEditMode;
+                    if (reviewEditMode) {
+                        field.style.border = '1px solid rgba(34,42,53,0.15)';
+                        field.style.background = 'var(--light-gray)';
+                        field.style.borderRadius = '4px';
+                        field.style.padding = '6px';
+                    } else {
+                        field.style.border = 'none';
+                        field.style.background = 'transparent';
+                        field.style.borderRadius = '0';
+                        field.style.padding = '0';
+                    }
+                }
+            });
+            
+            if (reviewEditMode) {
+                editBtn.innerHTML = '<i class="fas fa-save" style="font-size:10px"></i> 保存';
+                showToast('已进入编辑模式');
+            } else {
+                editBtn.innerHTML = '<i class="fas fa-edit" style="font-size:10px"></i> 编辑';
+                showToast('已退出编辑模式，修改已保存');
+            }
+        }
+
+        /* ========== 审核通过 ========== */
+        function approveActivity() {
+            showToast('活动已审核通过并发布至门店');
+            updateFlowSteps(2);
+            setTimeout(() => {
+                showToast('已推送至50家门店店长工作台');
+                updateFlowSteps(3);
+            }, 1500);
+        }
+
+        /* ========== 审核勾选 ========== */
+        function toggleCheck(el) {
+            el.classList.toggle('checked');
+            if (el.classList.contains('checked')) {
+                el.innerHTML = '<i class="fas fa-check"></i>';
+            } else {
+                el.innerHTML = '';
+            }
+        }
+
+        /* ========== 补货确认 ========== */
+        function confirmRestock(btn) {
+            const span = document.createElement('span');
+            span.style.fontSize = '11px';
+            span.style.color = '#242424';
+            span.style.fontWeight = '600';
+            span.innerHTML = '<i class="fas fa-check-circle"></i> 已确认';
+            btn.replaceWith(span);
+            showToast('补货单已提交至供应链');
+        }
+
+        function batchConfirmRestock() {
+            document.querySelectorAll('#mgr-restock .btn-dark.btn-xs').forEach(btn => {
+                confirmRestock(btn);
+            });
+        }
+
+        /* ========== 店员发送关怀 ========== */
+        function sendCare() {
+            const btn = document.getElementById('sendCareBtn');
+            btn.innerHTML = '<i class="fas fa-check" style="font-size:11px"></i> 已发送';
+            btn.disabled = true;
+            btn.style.background = 'var(--mid-gray)';
+            showToast('关怀卡片已发送至王建国企微');
+            updateFlowSteps(4);
+
+            // 在会员端添加消息
+            setTimeout(() => {
+                showToast('会员已收到消息，可切换至会员端查看');
+            }, 1000);
+        }
+
+        /* ========== 话术微调功能 ========== */
+        const originalScripts = {
+            0: '王叔，明天气温骤降12℃，您的血压容易波动。降压药快吃完了，我帮您留意了库存，中山路店还有货。注意保暖，有不舒服随时找我。',
+            1: '李阿姨，天气转冷请注意保暖。您的降糖药库存不足一周了，建议及时补货。我们准备了专属优惠，购药还能享受双倍积分。',
+            2: '赵叔叔，降温天气对心血管影响较大，记得按时服药。门店有适合您的防护套餐，可以帮您预留一份。',
+            3: '陈姐，最近花粉浓度升高，您的哮喘药备够了吗？门店新到了一批特效药，需要帮您留几盒吗？',
+            4: '张妈妈，小宝的感冒药快用完了吧？降温期间感冒高发，建议提前备货。我们有儿童专用药优惠活动。'
+        };
+
+        let currentMemberIdx = 0;
+
+        function resetScript() {
+            const editor = document.getElementById('scriptEditor');
+            editor.value = originalScripts[currentMemberIdx] || originalScripts[0];
+            showToast('话术已重置为AI推荐版本');
+        }
+
+        function saveScript() {
+            const editor = document.getElementById('scriptEditor');
+            const script = editor.value.trim();
+            if (script) {
+                originalScripts[currentMemberIdx] = script;
+                showToast('话术已保存');
+            } else {
+                showToast('请输入有效的话术内容');
+            }
+        }
+
+        function adjustTone(tone) {
+            const editor = document.getElementById('scriptEditor');
+            const currentScript = editor.value;
+            
+            const toneAdjustments = {
+                warm: [
+                    ['您的', '您老人家的'],
+                    ['记得', '可别忘了'],
+                    ['注意', '可一定要注意'],
+                    ['建议', '我建议您呀']
+                ],
+                professional: [
+                    ['王叔', '王先生'],
+                    ['阿姨', '女士'],
+                    ['叔叔', '先生'],
+                    ['呀', '。'],
+                    ['吧', '。'],
+                    ['呢', '。']
+                ],
+                concise: [
+                    ['天气温骤降', '降温'],
+                    ['您的血压容易波动', '血压易波动'],
+                    ['我帮您留意了库存', '库存充足'],
+                    ['注意保暖，有不舒服随时找我', '注意保暖']
+                ],
+                detailed: [
+                    ['降温', '气温骤降约12℃'],
+                    ['库存充足', '我已经帮您确认过库存，中山路店目前有充足备货'],
+                    ['注意保暖', '请注意增添衣物，做好保暖措施，避免受凉引发血压波动']
+                ]
+            };
+
+            let adjusted = currentScript;
+            const adjustments = toneAdjustments[tone] || [];
+            
+            adjustments.forEach(([old, replacement]) => {
+                adjusted = adjusted.replace(old, replacement);
+            });
+
+            editor.value = adjusted;
+            showToast(`话术已调整为${tone === 'warm' ? '更亲切' : tone === 'professional' ? '更专业' : tone === 'concise' ? '更简洁' : '更详细'}风格`);
+        }
+
+        /* ========== 会员选择（店员侧） ========== */
+        function selectMember(idx) {
+            document.querySelectorAll('.wecom-member').forEach((m, i) => {
+                m.classList.toggle('active', i === idx);
+            });
+            currentMemberIdx = idx;
+            const editor = document.getElementById('scriptEditor');
+            if (editor) {
+                editor.value = originalScripts[idx] || originalScripts[0];
+            }
+        }
+
+        /* ========== 会员点击卡片 ========== */
+        function memberClickCard() {
+            const btn = document.getElementById('miniCardBtn');
+            btn.textContent = '已领取优惠券';
+            btn.style.background = 'var(--mid-gray)';
+            btn.disabled = true;
+            showToast('优惠券已领取：满100减15');
+
+            updateFlowSteps(5);
+
+            // 显示操作面板
+            const actionCard = document.getElementById('memberActionCard');
+            actionCard.style.display = 'block';
+            document.getElementById('memberActionText').textContent = '会员已点击卡片并领取优惠券，请选择下一步操作：';
+            document.getElementById('memberActions').innerHTML = `
+                <button class="btn btn-dark" style="width:100%;justify-content:center" onclick="memberBuy()">
+                    <i class="fas fa-shopping-cart" style="font-size:11px"></i> 线上下单（送药上门）
+                </button>
+                <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="memberVisit()">
+                    <i class="fas fa-store" style="font-size:11px"></i> 到店自提核销
+                </button>
+            `;
+        }
+
+        function memberBuy() {
+            addMemberMsg('self', '好的，我直接下单，送家里来吧');
+            setTimeout(() => {
+                addMemberMsg('other', '好的王叔！已经帮您下单了，预计30分钟送到。注意保暖！');
+            }, 800);
+            showToast('订单已创建 · 预计30分钟送达');
+            updateFlowSteps(6);
+            showVerifyOption();
+        }
+
+        function memberVisit() {
+            addMemberMsg('self', '我正好要路过店里，一会儿去拿');
+            setTimeout(() => {
+                addMemberMsg('other', '好的王叔！到了直接找我，药已经帮您留好了');
+            }, 800);
+
+            // 模拟核销
+            setTimeout(() => {
+                const phoneBody = document.getElementById('phoneBody');
+                phoneBody.innerHTML = `
+                    <div class="verify-success">
+                        <div class="verify-icon"><i class="fas fa-check"></i></div>
+                        <div class="verify-title">核销成功</div>
+                        <div class="verify-desc">
+                            氨氯地平片 x2 · ¥57.0<br>
+                            护肝片 x1 · ¥45.0<br>
+                            深海鱼油 x1 · ¥68.0<br>
+                            <span style="font-weight:600;color:var(--charcoal)">优惠：-¥15.0</span><br>
+                            <span style="font-weight:600;color:var(--charcoal);font-size:16px">实付 ¥155.0</span>
+                        </div>
+                    </div>
+                `;
+                showToast('到店核销成功 · 实付¥155.0');
+                updateFlowSteps(6);
+            }, 2500);
+        }
+
+        function showVerifyOption() {
+            setTimeout(() => {
+                document.getElementById('memberActions').innerHTML = `
+                    <button class="btn btn-dark" style="width:100%;justify-content:center" onclick="switchRole('hq');switchHQTab('hq-analytics')">
+                        <i class="fas fa-chart-bar" style="font-size:11px"></i> 查看总部复盘看板
+                    </button>
+                `;
+                document.getElementById('memberActionText').textContent = '会员已完成转化，数据已回传至总部。点击查看复盘看板：';
+            }, 2000);
+        }
+
+        function addMemberMsg(type, text) {
+            const container = document.getElementById('msgContainer');
+            const row = document.createElement('div');
+            row.className = 'msg-bubble-row' + (type === 'self' ? ' self' : '');
+            row.innerHTML = `
+                <div class="msg-avatar-sm" ${type === 'self' ? 'style="background:var(--mid-gray)"' : ''}>${type === 'self' ? '王' : '陈'}</div>
+                <div class="msg-bubble ${type === 'self' ? 'self' : 'other'}">${text}</div>
+            `;
+            container.appendChild(row);
+            const phoneBody = document.getElementById('phoneBody');
+            phoneBody.scrollTop = phoneBody.scrollHeight;
+        }
+
+        /* ========== Toast ========== */
+        function showToast(msg) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="fas fa-check-circle"></i> ${msg}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('hiding');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        /* ========== 销售趋势图 ========== */
+        function drawSalesChart() {
+            const canvas = document.getElementById('salesChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width = canvas.offsetWidth * 2;
+            const h = canvas.height = 200 * 2;
+            ctx.scale(2, 2);
+            const cw = canvas.offsetWidth;
+            const ch = 200;
+
+            const data = [12, 18, 15, 28, 42, 38, 45];
+            const labels = ['3/9', '3/10', '3/11', '3/12', '3/13', '3/14', '3/15'];
+            const max = 50;
+            const padL = 40, padB = 24, padT = 12, padR = 12;
+            const plotW = cw - padL - padR;
+            const plotH = ch - padB - padT;
+
+            ctx.clearRect(0, 0, cw, ch);
+
+            // 网格线
+            for (let i = 0; i <= 4; i++) {
+                const y = padT + (plotH / 4) * i;
+                ctx.strokeStyle = 'rgba(34,42,53,0.06)';
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(cw - padR, y); ctx.stroke();
+
+                ctx.fillStyle = '#898989';
+                ctx.font = '10px Inter';
+                ctx.textAlign = 'right';
+                ctx.fillText(Math.round(max - (max / 4) * i) + 'K', padL - 6, y + 3);
+            }
+
+            // 折线
+            ctx.beginPath();
+            data.forEach((d, i) => {
+                const x = padL + (plotW / (data.length - 1)) * i;
+                const y = padT + plotH - (d / max) * plotH;
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.strokeStyle = '#242424';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 面积填充
+            ctx.lineTo(padL + plotW, padT + plotH);
+            ctx.lineTo(padL, padT + plotH);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(36,36,36,0.06)';
+            ctx.fill();
+
+            // 点 + 标签
+            data.forEach((d, i) => {
+                const x = padL + (plotW / (data.length - 1)) * i;
+                const y = padT + plotH - (d / max) * plotH;
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = '#242424';
+                ctx.fill();
+
+                ctx.fillStyle = '#898989';
+                ctx.font = '10px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText(labels[i], x, ch - 4);
+            });
+        }
+
+        /* ========== 初始化 ========== */
+        updateFlowSteps(0);
+
+        // 监听图表可见性
+        const chartObserver = new MutationObserver(() => {
+            if (document.getElementById('mgr-board').classList.contains('active')) {
+                setTimeout(drawSalesChart, 100);
+            }
+        });
+        chartObserver.observe(document.getElementById('mgr-board'), { attributes: true, attributeFilter: ['class'] });
+    </script>
+</body>
+</html>
