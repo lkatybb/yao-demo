@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>药找人 · 智能复盘分析中心</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --charcoal: #242424;
+            --midnight: #111111;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+            --mid-gray: #898989;
+            --light-mid: #c0c0c0;
+            --link-blue: #0099ff;
+            --shadow-card: rgba(19,19,22,0.7) 0px 1px 5px -4px, rgba(34,42,53,0.08) 0px 0px 0px 1px, rgba(34,42,53,0.05) 0px 4px 8px 0px;
+            --shadow-card-hover: rgba(19,19,22,0.7) 0px 2px 10px -4px, rgba(34,42,53,0.12) 0px 0px 0px 1px, rgba(34,42,53,0.08) 0px 8px 16px 0px;
+            --shadow-button-highlight: rgba(255,255,255,0.15) 0px 2px 0px inset;
+            --shadow-ambient: rgba(34,42,53,0.05) 0px 4px 8px;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'Roboto Mono', monospace;
+        }
+
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+        html{scroll-behavior:smooth}
+        body{font-family:var(--font-body);background:var(--light-gray);color:var(--charcoal);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+        .top-nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);box-shadow:var(--shadow-ambient)}
+        .top-nav-inner{max-width:1440px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between}
+        .nav-logo{font-family:var(--font-display);font-size:18px;font-weight:600;color:var(--charcoal);display:flex;align-items:center;gap:8px;letter-spacing:-0.02em}
+        .nav-logo-icon{width:28px;height:28px;border-radius:6px;background:var(--charcoal);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:12px}
+        .nav-right{display:flex;align-items:center;gap:16px}
+        .nav-user{font-size:13px;font-weight:500;color:var(--charcoal);display:flex;align-items:center;gap:6px}
+
+        .main-content{margin-top:72px;max-width:1440px;margin-left:auto;margin-right:auto;padding:24px}
+
+        /* 通用组件 */
+        .card{background:var(--white);border-radius:12px;box-shadow:var(--shadow-card);overflow:hidden;transition:box-shadow .3s}
+        .card:hover{box-shadow:var(--shadow-card-hover)}
+        .card-header{padding:16px 20px;border-bottom:1px solid rgba(34,42,53,0.06);display:flex;align-items:center;justify-content:space-between}
+        .card-title{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--charcoal);letter-spacing:-0.01em;display:flex;align-items:center;gap:8px}
+        .card-body{padding:20px}
+
+        .btn{font-family:var(--font-body);font-size:13px;font-weight:600;border:none;border-radius:6px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px;padding:8px 16px}
+        .btn-dark{background:var(--charcoal);color:var(--white);box-shadow:var(--shadow-button-highlight)}
+        .btn-dark:hover{opacity:.8}
+        .btn-ghost{background:var(--white);color:var(--charcoal);box-shadow:var(--shadow-card)}
+        .btn-ghost:hover{box-shadow:var(--shadow-card-hover)}
+        .btn-sm{font-size:12px;padding:6px 12px;border-radius:5px}
+        .btn-xs{font-size:11px;padding:4px 10px;border-radius:4px}
+
+        .tag{font-family:var(--font-body);font-size:11px;font-weight:500;padding:3px 8px;border-radius:9999px;display:inline-flex;align-items:center;gap:4px}
+        .tag-gray{background:var(--light-gray);color:var(--mid-gray)}
+        .tag-dark{background:var(--charcoal);color:var(--white)}
+        .tag-outline{background:transparent;border:1px solid rgba(34,42,53,0.12);color:var(--mid-gray)}
+        .tag-up{background:rgba(40,200,64,0.08);color:#28c840}
+        .tag-down{background:rgba(229,62,62,0.08);color:#e53e3e}
+
+        .section-label{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mid-gray);margin-bottom:12px}
+        .mono{font-family:var(--font-mono)}
+
+        /* KPI卡片 */
+        .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+        .kpi-card{background:var(--white);border-radius:10px;padding:16px;box-shadow:var(--shadow-card);position:relative;overflow:hidden}
+        .kpi-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--charcoal);opacity:0;transition:opacity .3s}
+        .kpi-card:hover::after{opacity:1}
+        .kpi-value{font-family:var(--font-display);font-size:28px;font-weight:600;color:var(--charcoal);line-height:1.1}
+        .kpi-label{font-size:11px;color:var(--mid-gray);margin-top:4px}
+        .kpi-change{font-family:var(--font-mono);font-size:11px;font-weight:600;margin-top:6px}
+        .kpi-change.up{color:#28c840}
+        .kpi-change.down{color:#e53e3e}
+        .kpi-sub{font-size:10px;color:var(--mid-gray);margin-top:2px}
+
+        /* 页签 */
+        .tab-bar{display:flex;gap:2px;background:var(--light-gray);border-radius:8px;padding:3px;margin-bottom:20px;width:fit-content;flex-wrap:wrap}
+        .tab-item{font-size:12px;font-weight:500;padding:6px 14px;border-radius:6px;border:none;background:transparent;color:var(--mid-gray);cursor:pointer;transition:all .2s;white-space:nowrap}
+        .tab-item.active{background:var(--white);color:var(--charcoal);box-shadow:var(--shadow-card)}
+        .tab-item:hover:not(.active){color:var(--charcoal)}
+
+        /* 子面板 */
+        .sub-panel{display:none;animation:fadeIn .35s ease}
+        .sub-panel.active{display:block}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+        /* AI报告 */
+        .ai-report{background:var(--charcoal);border-radius:12px;padding:20px;color:var(--white);font-family:var(--font-mono);font-size:12px;line-height:1.8;min-height:120px;position:relative}
+        .ai-report-header{display:flex;align-items:center;gap:6px;margin-bottom:12px;opacity:.6}
+        .ai-dot{width:8px;height:8px;border-radius:9999px}
+        .ai-dot-r{background:#ff5f57}.ai-dot-y{background:#febc2e}.ai-dot-g{background:#28c840}
+        .ai-cursor{display:inline-block;width:2px;height:13px;background:var(--white);animation:blink 1s step-end infinite;vertical-align:text-bottom;margin-left:1px}
+        @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+        .ai-highlight{background:rgba(255,255,255,0.12);padding:1px 4px;border-radius:3px}
+
+        /* 下钻归因 */
+        .drill-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+        .drill-item{padding:14px;border-left:3px solid var(--charcoal);cursor:pointer;transition:all .25s}
+        .drill-item:hover{background:var(--light-gray)}
+        .drill-item-title{font-size:13px;font-weight:600;color:var(--charcoal);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+        .drill-item-desc{font-size:12px;color:var(--mid-gray);line-height:1.5}
+        .drill-expand{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.22,1,.36,1)}
+        .drill-item.open .drill-expand{max-height:400px}
+        .drill-sub{margin-top:10px;padding-left:14px;border-left:2px solid rgba(34,42,53,0.08)}
+        .drill-sub-item{padding:6px 0;font-size:11px;color:var(--mid-gray);display:flex;align-items:center;gap:6px}
+        .drill-sub-val{font-family:var(--font-mono);font-weight:600;color:var(--charcoal);margin-left:auto}
+
+        /* 对比图表 */
+        .compare-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+        .compare-label{font-size:12px;color:var(--charcoal);width:80px;text-align:right;flex-shrink:0}
+        .compare-bar-group{flex:1;display:flex;flex-direction:column;gap:3px}
+        .compare-bar-wrap{display:flex;align-items:center;gap:6px}
+        .compare-bar-bg{flex:1;height:14px;border-radius:3px;background:var(--light-gray);overflow:hidden;position:relative}
+        .compare-bar{height:100%;border-radius:3px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+        .compare-bar.current{background:var(--charcoal)}
+        .compare-bar.baseline{background:var(--light-mid)}
+        .compare-val{font-family:var(--font-mono);font-size:10px;font-weight:600;width:40px;text-align:right;flex-shrink:0}
+        .compare-legend{display:flex;gap:16px;margin-bottom:14px}
+        .compare-legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mid-gray)}
+        .compare-legend-dot{width:10px;height:10px;border-radius:2px}
+
+        /* 散点图/回归 */
+        .regression-container{position:relative}
+        .regression-canvas{width:100%;border-radius:8px}
+        .regression-legend{display:flex;gap:16px;margin-top:10px}
+        .regression-stat{font-family:var(--font-mono);font-size:11px;color:var(--mid-gray);margin-top:8px;padding:8px 12px;background:var(--light-gray);border-radius:6px}
+
+        /* 预测图 */
+        .predict-container{position:relative}
+        .predict-canvas{width:100%;border-radius:8px}
+
+        /* 原因-对策 */
+        .cause-effect{display:flex;flex-direction:column;gap:16px}
+        .ce-item{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:start}
+        .ce-cause,.ce-effect{padding:14px;border-radius:8px}
+        .ce-cause{background:rgba(229,62,62,0.04);border:1px solid rgba(229,62,62,0.1)}
+        .ce-effect{background:rgba(40,200,64,0.04);border:1px solid rgba(40,200,64,0.1)}
+        .ce-arrow{display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--mid-gray);padding-top:14px}
+        .ce-label{font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.04em;margin-bottom:6px;display:flex;align-items:center;gap:4px}
+        .ce-label.cause{color:#e53e3e}
+        .ce-label.effect{color:#28c840}
+        .ce-text{font-size:12px;color:var(--charcoal);line-height:1.6}
+        .ce-text strong{font-weight:600}
+
+        /* 文本评分 */
+        .score-card{padding:14px;border:1px solid rgba(34,42,53,0.06);border-radius:8px;margin-bottom:10px}
+        .score-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+        .score-source{font-size:12px;font-weight:500;color:var(--charcoal)}
+        .score-overall{display:flex;align-items:center;gap:6px}
+        .score-num{font-family:var(--font-display);font-size:20px;font-weight:600}
+        .score-num.high{color:#28c840}.score-num.mid{color:#febc2e}.score-num.low{color:#e53e3e}
+        .score-text{font-size:11px;color:var(--mid-gray);line-height:1.5;margin-bottom:8px;font-style:italic}
+        .score-dims{display:flex;gap:6px;flex-wrap:wrap}
+        .score-dim{font-family:var(--font-mono);font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px;background:var(--light-gray);color:var(--mid-gray)}
+        .score-dim.high{background:rgba(40,200,64,0.08);color:#28c840}
+        .score-dim.mid{background:rgba(254,188,46,0.08);color:#b7791f}
+        .score-dim.low{background:rgba(229,62,62,0.08);color:#e53e3e}
+
+        /* 漏斗 */
+        .funnel-chart{display:flex;flex-direction:column;gap:4px;padding:8px 0}
+        .funnel-row{display:flex;align-items:center;gap:8px}
+        .funnel-label{font-size:11px;color:var(--mid-gray);width:56px;text-align:right;flex-shrink:0}
+        .funnel-bar-bg{flex:1;height:24px;border-radius:4px;background:var(--light-gray);overflow:hidden;position:relative}
+        .funnel-bar-fill{height:100%;border-radius:4px;background:var(--charcoal);transition:width 1s cubic-bezier(.22,1,.36,1);display:flex;align-items:center;justify-content:flex-end;padding-right:8px}
+        .funnel-bar-val{font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--white)}
+
+        /* Toast */
+        .toast-container{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:8px}
+        .toast{background:var(--charcoal);color:var(--white);padding:12px 18px;border-radius:8px;font-family:var(--font-body);font-size:13px;font-weight:500;box-shadow:var(--shadow-card-hover);animation:toastIn .3s cubic-bezier(.22,1,.36,1);display:flex;align-items:center;gap:8px}
+        .toast.hiding{animation:toastOut .3s ease forwards}
+        @keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+        @keyframes toastOut{from{transform:translateX(0);opacity:1}to{transform:translateX(100%);opacity:0}}
+
+        /* 网格 */
+        .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+        .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+        .grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+        .grid-1-2{display:grid;grid-template-columns:1fr 2fr;gap:16px}
+        .mt-16{margin-top:16px}
+
+        @media(max-width:1024px){
+            .kpi-grid{grid-template-columns:repeat(3,1fr)}
+            .grid-2,.grid-3,.grid-2-1,.grid-1-2,.drill-grid{grid-template-columns:1fr}
+        }
+        @media(max-width:768px){
+            .kpi-grid{grid-template-columns:1fr 1fr}
+            .tab-bar{overflow-x:auto}
+        }
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    </style>
+</head>
+<body>
+
+<nav class="top-nav">
+    <div class="top-nav-inner">
+        <div class="nav-logo">
+            <div class="nav-logo-icon"><i class="fas fa-pills"></i></div>
+            药找人 · 复盘分析中心
+        </div>
+        <div class="nav-right">
+            <button class="btn btn-ghost btn-sm" onclick="goBack()">
+                <i class="fas fa-arrow-left" style="font-size:11px"></i> 返回主页面
+            </button>
+            <div class="nav-user"><i class="fas fa-circle-user" style="font-size:16px;color:var(--mid-gray)"></i> 张运营</div>
+        </div>
+    </div>
+</nav>
+
+<div class="main-content">
+
+    <!-- 页签 -->
+    <div class="tab-bar" id="mainTabs">
+        <button class="tab-item active" data-tab="overview" onclick="switchTab('overview')">KPI总览</button>
+        <button class="tab-item" data-tab="report" onclick="switchTab('report')">智能分析报告</button>
+        <button class="tab-item" data-tab="drill" onclick="switchTab('drill')">下钻归因</button>
+        <button class="tab-item" data-tab="compare" onclick="switchTab('compare')">多维对比</button>
+        <button class="tab-item" data-tab="regression" onclick="switchTab('regression')">相关性分析</button>
+        <button class="tab-item" data-tab="predict" onclick="switchTab('predict')">趋势预测</button>
+        <button class="tab-item" data-tab="cause" onclick="switchTab('cause')">原因-对策</button>
+        <button class="tab-item" data-tab="score" onclick="switchTab('score')">文本评分量化</button>
+    </div>
+
+    <!-- ====== 1. KPI总览 ====== -->
+    <div class="sub-panel active" id="panel-overview">
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-value">10,680</div>
+                <div class="kpi-label">触达人数</div>
+                <div class="kpi-change up"><i class="fas fa-arrow-up" style="font-size:9px"></i> +12% vs 上期</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">68.2%</div>
+                <div class="kpi-label">打开率</div>
+                <div class="kpi-change up"><i class="fas fa-arrow-up" style="font-size:9px"></i> +23% vs 上期</div>
+                <div class="kpi-sub">VIP 82% / 普通 61%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">12.8%</div>
+                <div class="kpi-label">转化率</div>
+                <div class="kpi-change up"><i class="fas fa-arrow-up" style="font-size:9px"></i> +3.2% vs 预估</div>
+                <div class="kpi-sub">预估 9.6%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">67.4%</div>
+                <div class="kpi-label">核销率</div>
+                <div class="kpi-change up"><i class="fas fa-arrow-up" style="font-size:9px"></i> +8.1% vs 上季</div>
+                <div class="kpi-sub">券成本 ¥18.4K</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value">3.4x</div>
+                <div class="kpi-label">活动ROI</div>
+                <div class="kpi-change up"><i class="fas fa-arrow-up" style="font-size:9px"></i> +0.8 vs 上季</div>
+                <div class="kpi-sub">GMV ¥204K</div>
+            </div>
+        </div>
+        <div class="grid-2 mt-16">
+            <div class="card">
+                <div class="card-header"><span class="card-title">转化漏斗</span></div>
+                <div class="card-body">
+                    <div class="funnel-chart">
+                        <div class="funnel-row"><span class="funnel-label">触达</span><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:100%"><span class="funnel-bar-val">10,680</span></div></div></div>
+                        <div class="funnel-row"><span class="funnel-label">打开</span><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:68%"><span class="funnel-bar-val">7,282</span></div></div></div>
+                        <div class="funnel-row"><span class="funnel-label">点击</span><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:42%"><span class="funnel-bar-val">4,486</span></div></div></div>
+                        <div class="funnel-row"><span class="funnel-label">下单</span><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:18%"><span class="funnel-bar-val">1,367</span></div></div></div>
+                        <div class="funnel-row"><span class="funnel-label">核销</span><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:12.8%"><span class="funnel-bar-val">921</span></div></div></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><span class="card-title">门店Top5</span></div>
+                <div class="card-body" style="padding:0">
+                    <table style="width:100%;border-collapse:collapse">
+                        <thead><tr style="border-bottom:1px solid rgba(34,42,53,0.08)">
+                            <th style="font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--mid-gray);text-align:left;padding:8px 12px;letter-spacing:.04em">门店</th>
+                            <th style="font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--mid-gray);text-align:left;padding:8px 12px;letter-spacing:.04em">核销</th>
+                            <th style="font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--mid-gray);text-align:left;padding:8px 12px;letter-spacing:.04em">GMV</th>
+                            <th style="font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--mid-gray);text-align:left;padding:8px 12px;letter-spacing:.04em">转化</th>
+                        </tr></thead>
+                        <tbody>
+                            <tr><td style="font-size:12px;font-weight:500;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">中山路店</td><td class="mono" style="font-size:12px;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">128</td><td class="mono" style="font-size:12px;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">¥24.6K</td><td class="mono" style="font-size:12px;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">16.2%</td></tr>
+                            <tr><td style="font-size:12px;font-weight:500;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">人民广场店</td><td class="mono" style="font-size:12px;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">96</td><td class="mono" style="font-size:12px;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">¥18.8K</td><td class="mono" style="font-size:12px;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">14.7%</td></tr>
+                            <tr><td style="font-size:12px;font-weight:500;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">解放路店</td><td class="mono" style="font-size:12px;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">84</td><td class="mono" style="font-size:12px;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">¥15.2K</td><td class="mono" style="font-size:12px;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">13.8%</td></tr>
+                            <tr><td style="font-size:12px;font-weight:500;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">和平街店</td><td class="mono" style="font-size:12px;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">72</td><td class="mono" style="font-size:12px;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">¥12.8K</td><td class="mono" style="font-size:12px;padding:10px 12px;border-bottom:1px solid rgba(34,42,53,0.04)">12.1%</td></tr>
+                            <tr><td style="font-size:12px;font-weight:500;padding:10px 12px">建设路店</td><td class="mono" style="font-size:12px;padding:10px 12px">65</td><td class="mono" style="font-size:12px;padding:10px 12px">¥11.4K</td><td class="mono" style="font-size:12px;padding:10px 12px">11.6%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 2. 智能分析报告 ====== -->
+    <div class="sub-panel" id="panel-report">
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+                <span class="card-title"><i class="fas fa-robot" style="font-size:12px;color:var(--mid-gray)"></i> AI自动取数分析报告</span>
+                <div style="display:flex;gap:8px">
+                    <button class="btn btn-ghost btn-sm" onclick="resetReport()"><i class="fas fa-redo" style="font-size:10px"></i> 重置</button>
+                    <button class="btn btn-dark btn-sm" id="reportGenBtn" onclick="generateReport()"><i class="fas fa-bolt" style="font-size:10px"></i> 生成报告</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="ai-report" id="aiReport">
+                    <div class="ai-report-header">
+                        <div class="ai-dot ai-dot-r"></div>
+                        <div class="ai-dot ai-dot-y"></div>
+                        <div class="ai-dot ai-dot-g"></div>
+                        <span style="margin-left:8px;font-size:10px">auto-analysis-engine v4.1</span>
+                    </div>
+                    <div id="reportOutput"><span style="opacity:.5">// 点击"生成报告"，AI将自动取数并生成完整分析报告...</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header"><span class="card-title">分析思路框架</span></div>
+                <div class="card-body">
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--light-gray);border-radius:6px">
+                            <span class="mono" style="font-size:11px;font-weight:600;color:var(--charcoal)">01</span>
+                            <span style="font-size:12px;color:var(--charcoal)">活动整体效果评估：目标达成率与偏差分析</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--light-gray);border-radius:6px">
+                            <span class="mono" style="font-size:11px;font-weight:600;color:var(--charcoal)">02</span>
+                            <span style="font-size:12px;color:var(--charcoal)">漏斗逐层拆解：每步转化率与流失量定位</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--light-gray);border-radius:6px">
+                            <span class="mono" style="font-size:11px;font-weight:600;color:var(--charcoal)">03</span>
+                            <span style="font-size:12px;color:var(--charcoal)">异动归因：人群/渠道/门店/商品四维下钻</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--light-gray);border-radius:6px">
+                            <span class="mono" style="font-size:11px;font-weight:600;color:var(--charcoal)">04</span>
+                            <span style="font-size:12px;color:var(--charcoal)">外部因子相关性：天气/舆情/季节与销量回归</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--light-gray);border-radius:6px">
+                            <span class="mono" style="font-size:11px;font-weight:600;color:var(--charcoal)">05</span>
+                            <span style="font-size:12px;color:var(--charcoal)">趋势预测与策略优化建议</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--light-gray);border-radius:6px">
+                            <span class="mono" style="font-size:11px;font-weight:600;color:var(--charcoal)">06</span>
+                            <span style="font-size:12px;color:var(--charcoal)">会员反馈文本情感评分与关键词提取</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><span class="card-title">自动取数范围</span></div>
+                <div class="card-body">
+                    <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--mid-gray);line-height:1.6">
+                        <div><i class="fas fa-database" style="font-size:10px;margin-right:6px;color:var(--charcoal)"></i><strong style="color:var(--charcoal)">会员系统</strong>：标签、等级、购药记录、复购周期、企微互动记录</div>
+                        <div><i class="fas fa-cash-register" style="font-size:10px;margin-right:6px;color:var(--charcoal)"></i><strong style="color:var(--charcoal)">POS系统</strong>：交易流水、客单价、连带率、核销记录、门店维度销售</div>
+                        <div><i class="fas fa-warehouse" style="font-size:10px;margin-right:6px;color:var(--charcoal)"></i><strong style="color:var(--charcoal)">库存系统</strong>：SKU库存水位、缺货次数、补货响应时间、周转天数</div>
+                        <div><i class="fas fa-cloud-sun" style="font-size:10px;margin-right:6px;color:var(--charcoal)"></i><strong style="color:var(--charcoal)">气象API</strong>：日温差、花粉指数、AQI、降水概率</div>
+                        <div><i class="fas fa-virus" style="font-size:10px;margin-right:6px;color:var(--charcoal)"></i><strong style="color:var(--charcoal)">舆情监控</strong>：流感搜索指数、区域就诊趋势、社交媒体热度</div>
+                        <div><i class="fas fa-comment-dots" style="font-size:10px;margin-right:6px;color:var(--charcoal)"></i><strong style="color:var(--charcoal)">触达系统</strong>：企微发送量、打开率、点击率、回复率、退订率</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 3. 下钻归因 ====== -->
+    <div class="sub-panel" id="panel-drill">
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+                <span class="card-title"><i class="fas fa-magnifying-glass-chart" style="font-size:12px;color:var(--mid-gray)"></i> 下钻归因分析</span>
+                <span class="tag tag-dark">点击展开详情</span>
+            </div>
+            <div class="card-body">
+                <p style="font-size:12px;color:var(--mid-gray);margin-bottom:16px">顶层数据异动定位：本次活动转化率 <strong style="color:var(--charcoal)">12.8%</strong> 高于预估 9.6%，通过四维下钻定位正向异动来源。</p>
+                <div class="drill-grid">
+                    <!-- 人群维度 -->
+                    <div class="drill-item open" onclick="toggleDrill(this)">
+                        <div class="drill-item-title">
+                            <i class="fas fa-users" style="font-size:12px;color:var(--mid-gray)"></i>
+                            人群维度归因
+                            <span class="tag tag-up" style="margin-left:auto">+3.2%主因</span>
+                        </div>
+                        <div class="drill-item-desc">VIP会员转化率18.7%远超普通会员8.4%，VIP人群占比提升是转化率超预期的核心原因</div>
+                        <div class="drill-expand">
+                            <div class="drill-sub">
+                                <div class="drill-sub-item">高血压VIP <span class="drill-sub-val">22.4%</span></div>
+                                <div class="drill-sub-item">糖尿病VIP <span class="drill-sub-val">16.8%</span></div>
+                                <div class="drill-sub-item">冠心病VIP <span class="drill-sub-val">14.2%</span></div>
+                                <div class="drill-sub-item">高血压普通 <span class="drill-sub-val">9.6%</span></div>
+                                <div class="drill-sub-item">糖尿病普通 <span class="drill-sub-val">7.2%</span></div>
+                                <div class="drill-sub-item">过敏史普通 <span class="drill-sub-val">6.8%</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 渠道维度 -->
+                    <div class="drill-item" onclick="toggleDrill(this)">
+                        <div class="drill-item-title">
+                            <i class="fas fa-share-nodes" style="font-size:12px;color:var(--mid-gray)"></i>
+                            渠道维度归因
+                            <span class="tag tag-up" style="margin-left:auto">+1.8%</span>
+                        </div>
+                        <div class="drill-item-desc">企微私聊打开率82%远超小程序通知41%，渠道权重向企微倾斜显著拉动整体转化</div>
+                        <div class="drill-expand">
+                            <div class="drill-sub">
+                                <div class="drill-sub-item">企微私聊打开率 <span class="drill-sub-val">82%</span></div>
+                                <div class="drill-sub-item">企微私聊转化率 <span class="drill-sub-val">19.2%</span></div>
+                                <div class="drill-sub-item">小程序通知打开率 <span class="drill-sub-val">41%</span></div>
+                                <div class="drill-sub-item">小程序通知转化率 <span class="drill-sub-val">5.8%</span></div>
+                                <div class="drill-sub-item">短信打开率 <span class="drill-sub-val">4.2%</span></div>
+                                <div class="drill-sub-item">短信转化率 <span class="drill-sub-val">0.8%</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 门店维度 -->
+                    <div class="drill-item" onclick="toggleDrill(this)">
+                        <div class="drill-item-title">
+                            <i class="fas fa-store" style="font-size:12px;color:var(--mid-gray)"></i>
+                            门店维度归因
+                            <span class="tag tag-down" style="margin-left:auto">-0.6%</span>
+                        </div>
+                        <div class="drill-item-desc">5家门店出现断货导致转化率偏低，拉低整体表现；Top3门店贡献了52%的核销量</div>
+                        <div class="drill-expand">
+                            <div class="drill-sub">
+                                <div class="drill-sub-item">中山路店 <span class="drill-sub-val">16.2% ✓</span></div>
+                                <div class="drill-sub-item">人民广场店 <span class="drill-sub-val">14.7% ✓</span></div>
+                                <div class="drill-sub-item">解放路店 <span class="drill-sub-val">13.8% ✓</span></div>
+                                <div class="drill-sub-item">光明路店 <span class="drill-sub-val" style="color:#e53e3e">5.2% 断货</span></div>
+                                <div class="drill-sub-item">新华路店 <span class="drill-sub-val" style="color:#e53e3e">4.8% 断货</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 商品维度 -->
+                    <div class="drill-item" onclick="toggleDrill(this)">
+                        <div class="drill-item-title">
+                            <i class="fas fa-pills" style="font-size:12px;color:var(--mid-gray)"></i>
+                            商品维度归因
+                            <span class="tag tag-up" style="margin-left:auto">+1.4%</span>
+                        </div>
+                        <div class="drill-item-desc">降压药+护肝片组合连带率42%远超预期，深海鱼油作为保健连带贡献高毛利增量</div>
+                        <div class="drill-expand">
+                            <div class="drill-sub">
+                                <div class="drill-sub-item">降压药(主药) 动销率 <span class="drill-sub-val">89%</span></div>
+                                <div class="drill-sub-item">护肝片(辅药) 连带率 <span class="drill-sub-val">42%</span></div>
+                                <div class="drill-sub-item">深海鱼油(保健) 连带率 <span class="drill-sub-val">28%</span></div>
+                                <div class="drill-sub-item">感冒药(场景) 动销率 <span class="drill-sub-val">76%</span></div>
+                                <div class="drill-sub-item">板蓝根(场景) 动销率 <span class="drill-sub-val">62%</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 4. 多维对比 ====== -->
+    <div class="sub-panel" id="panel-compare">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title"><i class="fas fa-code-compare" style="font-size:12px;color:var(--mid-gray)"></i> 多维对比分析</span>
+            </div>
+            <div class="card-body">
+                <div class="tab-bar" id="compareTabs" style="margin-bottom:16px">
+                    <button class="tab-item active" onclick="switchCompare('history')">历史对比</button>
+                    <button class="tab-item" onclick="switchCompare('peer')">同岗对比</button>
+                    <button class="tab-item" onclick="switchCompare('industry')">同业对比</button>
+                    <button class="tab-item" onclick="switchCompare('part')">部分vs整体</button>
+                </div>
+
+                <div id="compareContent">
+                    <!-- 由JS动态渲染 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 5. 相关性分析 ====== -->
+    <div class="sub-panel" id="panel-regression">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title"><i class="fas fa-chart-scatter" style="font-size:12px;color:var(--mid-gray)"></i> 降温幅度 vs 降压药销量 · 线性回归</span>
+                </div>
+                <div class="card-body">
+                    <div class="regression-container">
+                        <canvas id="regressionCanvas" class="regression-canvas" height="300"></canvas>
+                    </div>
+                    <div class="regression-legend">
+                        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mid-gray)"><div style="width:8px;height:8px;border-radius:9999px;background:var(--charcoal)"></div> 实际数据点</div>
+                        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mid-gray)"><div style="width:16px;height:2px;background:var(--charcoal)"></div> 回归拟合线</div>
+                    </div>
+                    <div class="regression-stat">
+                        R² = 0.87 · y = 4.2x + 12.6 · p &lt; 0.001<br>
+                        <span style="color:var(--charcoal)">结论：降温幅度与降压药销量呈强正相关（R²=0.87），每降温1℃，降压药日均销量增加4.2盒</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title"><i class="fas fa-chart-scatter" style="font-size:12px;color:var(--mid-gray)"></i> 花粉指数 vs 抗过敏药销量 · 线性回归</span>
+                </div>
+                <div class="card-body">
+                    <div class="regression-container">
+                        <canvas id="regressionCanvas2" class="regression-canvas" height="300"></canvas>
+                    </div>
+                    <div class="regression-legend">
+                        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mid-gray)"><div style="width:8px;height:8px;border-radius:9999px;background:var(--charcoal)"></div> 实际数据点</div>
+                        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mid-gray)"><div style="width:16px;height:2px;background:var(--charcoal)"></div> 回归拟合线</div>
+                    </div>
+                    <div class="regression-stat">
+                        R² = 0.79 · y = 6.8x + 5.2 · p &lt; 0.005<br>
+                        <span style="color:var(--charcoal)">结论：花粉指数与抗过敏药销量呈强正相关（R²=0.79），花粉指数每升1级，日均销量增加6.8盒</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card mt-16">
+            <div class="card-header"><span class="card-title">更多相关性发现</span></div>
+            <div class="card-body" style="padding:0">
+                <table style="width:100%;border-collapse:collapse">
+                    <thead><tr style="border-bottom:1px solid rgba(34,42,53,0.08)">
+                        <th style="font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--mid-gray);text-align:left;padding:10px 16px;letter-spacing:.04em">自变量</th>
+                        <th style="font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--mid-gray);text-align:left;padding:10px 16px;letter-spacing:.04em">因变量</th>
+                        <th style="font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--mid-gray);text-align:left;padding:10px 16px;letter-spacing:.04em">R²</th>
+                        <th style="font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--mid-gray);text-align:left;padding:10px 16px;letter-spacing:.04em">p值</th>
+                        <th style="font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--mid-gray);text-align:left;padding:10px 16px;letter-spacing:.04em">相关性</th>
+                        <th style="font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--mid-gray);text-align:left;padding:10px 16px;letter-spacing:.04em">业务解读</th>
+                    </tr></thead>
+                    <tbody>
+                        <tr><td style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">降温幅度</td><td style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">降压药销量</td><td class="mono" style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">0.87</td><td class="mono" style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">&lt;0.001</td><td style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)"><span class="tag tag-up">强正相关</span></td><td style="font-size:11px;color:var(--mid-gray);padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">降温1℃→+4.2盒</td></tr>
+                        <tr><td style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">花粉指数</td><td style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">抗过敏药销量</td><td class="mono" style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">0.79</td><td class="mono" style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">&lt;0.005</td><td style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)"><span class="tag tag-up">强正相关</span></td><td style="font-size:11px;color:var(--mid-gray);padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">指数+1级→+6.8盒</td></tr>
+                        <tr><td style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">AQI</td><td style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">口罩销量</td><td class="mono" style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">0.72</td><td class="mono" style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">&lt;0.01</td><td style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)"><span class="tag tag-up">中等正相关</span></td><td style="font-size:11px;color:var(--mid-gray);padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">AQI+50→+3.1盒</td></tr>
+                        <tr><td style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">流感搜索指数</td><td style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">感冒药销量</td><td class="mono" style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">0.68</td><td class="mono" style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">&lt;0.01</td><td style="font-size:12px;padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)"><span class="tag tag-up">中等正相关</span></td><td style="font-size:11px;color:var(--mid-gray);padding:10px 16px;border-bottom:1px solid rgba(34,42,53,0.04)">指数+10%→+2.4盒</td></tr>
+                        <tr><td style="font-size:12px;padding:10px 16px">降水概率</td><td style="font-size:12px;padding:10px 16px">到店客流量</td><td class="mono" style="font-size:12px;padding:10px 16px">0.31</td><td class="mono" style="font-size:12px;padding:10px 16px">0.08</td><td style="font-size:12px;padding:10px 16px"><span class="tag tag-gray">弱相关</span></td><td style="font-size:11px;color:var(--mid-gray);padding:10px 16px">未达显著性阈值</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 6. 趋势预测 ====== -->
+    <div class="sub-panel" id="panel-predict">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title"><i class="fas fa-chart-line" style="font-size:12px;color:var(--mid-gray)"></i> 降压药销量趋势预测</span>
+                    <span class="tag tag-dark">未来14天</span>
+                </div>
+                <div class="card-body">
+                    <div class="predict-container">
+                        <canvas id="predictCanvas" class="predict-canvas" height="280"></canvas>
+                    </div>
+                    <div style="display:flex;gap:16px;margin-top:10px">
+                        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mid-gray)"><div style="width:16px;height:2px;background:var(--charcoal)"></div> 历史实际</div>
+                        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mid-gray)"><div style="width:16px;height:2px;background:var(--mid-gray);border-top:2px dashed var(--mid-gray)"></div> 预测值</div>
+                        <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mid-gray)"><div style="width:16px;height:8px;background:rgba(34,42,53,0.08);border-radius:2px"></div> 95%置信区间</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><span class="card-title">预测判断摘要</span></div>
+                <div class="card-body">
+                    <div style="display:flex;flex-direction:column;gap:12px">
+                        <div style="padding:14px;background:var(--light-gray);border-radius:8px">
+                            <div style="font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--mid-gray);letter-spacing:.04em;margin-bottom:6px">预测模型</div>
+                            <div style="font-size:12px;color:var(--charcoal);line-height:1.6">基于ARIMA(2,1,1)+外部协变量（气象预报+节假日），使用近90天日粒度数据训练</div>
+                        </div>
+                        <div style="padding:14px;background:var(--light-gray);border-radius:8px">
+                            <div style="font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--mid-gray);letter-spacing:.04em;margin-bottom:6px">关键预测</div>
+                            <div style="font-size:12px;color:var(--charcoal);line-height:1.6">
+                                未来7天降压药日均销量预测 <strong>48-56盒</strong>（当前36盒/日）<br>
+                                3月20日降温窗口为销量峰值日，预测 <strong>62-72盒</strong><br>
+                                3月22日起气温回升，销量逐步回归基线
+                            </div>
+                        </div>
+                        <div style="padding:14px;background:var(--light-gray);border-radius:8px">
+                            <div style="font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--mid-gray);letter-spacing:.04em;margin-bottom:6px">备货建议</div>
+                            <div style="font-size:12px;color:var(--charcoal);line-height:1.6">
+                                建议在3月18日前完成降压药补货，目标库存 <strong>≥80盒/店</strong><br>
+                                缬沙坦胶囊需额外补货 <strong>+30%</strong>，作为氨氯地平缺货时的替代推荐
+                            </div>
+                        </div>
+                        <div style="padding:14px;background:rgba(229,62,62,0.04);border:1px solid rgba(229,62,62,0.1);border-radius:8px">
+                            <div style="font-family:var(--font-mono);font-size:10px;font-weight:600;color:#e53e3e;letter-spacing:.04em;margin-bottom:6px">风险提示</div>
+                            <div style="font-size:12px;color:var(--charcoal);line-height:1.6">若3月20日降温超过预报值（≥14℃），实际销量可能超出预测区间上界，建议预留10%安全余量</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 7. 原因-对策 ====== -->
+    <div class="sub-panel" id="panel-cause">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title"><i class="fas fa-arrow-right-arrow-left" style="font-size:12px;color:var(--mid-gray)"></i> 数据解读 · 原因→对策</span>
+            </div>
+            <div class="card-body">
+                <div class="cause-effect">
+                    <div class="ce-item">
+                        <div class="ce-cause">
+                            <div class="ce-label cause"><i class="fas fa-circle-exclamation" style="font-size:9px"></i> 原因</div>
+                            <div class="ce-text">VIP会员转化率<strong>18.7%</strong>，是普通会员8.4%的2.2倍。企微私聊打开率82%远超小程序通知41%。</div>
+                        </div>
+                        <div class="ce-arrow"><i class="fas fa-arrow-right"></i></div>
+                        <div class="ce-effect">
+                            <div class="ce-label effect"><i class="fas fa-lightbulb" style="font-size:9px"></i> 对策</div>
+                            <div class="ce-text">加大VIP会员企微私聊触达比重至<strong>80%以上</strong>；普通会员中识别"高潜力"标签（近3月有购药记录），升级为企微私聊触达。降低短信渠道占比至5%以下。</div>
+                        </div>
+                    </div>
+                    <div class="ce-item">
+                        <div class="ce-cause">
+                            <div class="ce-label cause"><i class="fas fa-circle-exclamation" style="font-size:9px"></i> 原因</div>
+                            <div class="ce-text">降压药+护肝片组合连带率<strong>42%</strong>，远超行业均值15-20%。深海鱼油作为第三连带贡献了<strong>28%毛利增量</strong>。</div>
+                        </div>
+                        <div class="ce-arrow"><i class="fas fa-arrow-right"></i></div>
+                        <div class="ce-effect">
+                            <div class="ce-label effect"><i class="fas fa-lightbulb" style="font-size:9px"></i> 对策</div>
+                            <div class="ce-text">将"降压药+护肝片+深海鱼油"组合<strong>固化为标准策略模板</strong>，纳入慢病关怀自动推荐。设计"三件套专属价"进一步提升连带率。护肝片和鱼油可适当增加毛利空间。</div>
+                        </div>
+                    </div>
+                    <div class="ce-item">
+                        <div class="ce-cause">
+                            <div class="ce-label cause"><i class="fas fa-circle-exclamation" style="font-size:9px"></i> 原因</div>
+                            <div class="ce-text">5家门店出现降压药断货，导致<strong>约¥8,200潜在销售额流失</strong>。断货门店转化率仅4.8-5.2%，低于均值12.8%。</div>
+                        </div>
+                        <div class="ce-arrow"><i class="fas fa-arrow-right"></i></div>
+                        <div class="ce-effect">
+                            <div class="ce-label effect"><i class="fas fa-lightbulb" style="font-size:9px"></i> 对策</div>
+                            <div class="ce-text">活动审核通过后<strong>自动联动补货系统</strong>，核心SKU按预测量1.5倍备货。设置库存预警线：当库存低于3日预测销量时自动触发紧急补货。缺货门店自动推送替代品推荐话术。</div>
+                        </div>
+                    </div>
+                    <div class="ce-item">
+                        <div class="ce-cause">
+                            <div class="ce-label cause"><i class="fas fa-circle-exclamation" style="font-size:9px"></i> 原因</div>
+                            <div class="ce-text">降温幅度与降压药销量<strong>R²=0.87强相关</strong>，每降温1℃销量增加4.2盒。但当前活动仅在降温后触发，<strong>存在1-2天响应延迟</strong>。</div>
+                        </div>
+                        <div class="ce-arrow"><i class="fas fa-arrow-right"></i></div>
+                        <div class="ce-effect">
+                            <div class="ce-label effect"><i class="fas fa-lightbulb" style="font-size:9px"></i> 对策</div>
+                            <div class="ce-text">接入<strong>气象预报API</strong>（而非实况），在降温前48小时预触发活动。基于回归模型自动计算各降温阈值对应的备货量。将"降温触发型活动"的响应延迟压缩至<strong>&lt;4小时</strong>。</div>
+                        </div>
+                    </div>
+                    <div class="ce-item">
+                        <div class="ce-cause">
+                            <div class="ce-label cause"><i class="fas fa-circle-exclamation" style="font-size:9px"></i> 原因</div>
+                            <div class="ce-text">会员反馈中<strong>"希望多些心血管科普"</strong>出现频次较高（占反馈文本18%），当前话术以复购提醒为主，<strong>缺乏健康教育内容</strong>。</div>
+                        </div>
+                        <div class="ce-arrow"><i class="fas fa-arrow-right"></i></div>
+                        <div class="ce-effect">
+                            <div class="ce-label effect"><i class="fas fa-lightbulb" style="font-size:9px"></i> 对策</div>
+                            <div class="ce-text">在关怀话术中<strong>增加1条心血管健康科普tips</strong>（如"降温天血压波动大，建议早晚各测一次"）。每周推送1篇慢病管理短图文，由药师审核。将"科普→信任→复购"作为长期经营路径。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 8. 文本评分量化 ====== -->
+    <div class="sub-panel" id="panel-score">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title"><i class="fas fa-message" style="font-size:12px;color:var(--mid-gray)"></i> 会员反馈文本评分</span>
+                    <span class="tag tag-dark">86条反馈</span>
+                </div>
+                <div class="card-body">
+                    <div id="scoreCards">
+                        <!-- 由JS渲染 -->
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><span class="card-title">评分维度统计</span></div>
+                <div class="card-body">
+                    <div style="margin-bottom:20px">
+                        <div class="section-label">情感分布</div>
+                        <div style="display:flex;gap:4px;height:24px;border-radius:6px;overflow:hidden">
+                            <div style="width:62%;background:var(--charcoal);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--white)">正面 62%</div>
+                            <div style="width:28%;background:var(--mid-gray);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--white)">中性 28%</div>
+                            <div style="width:10%;background:var(--light-mid);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--charcoal)">10%</div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:20px">
+                        <div class="section-label">关键词Top10</div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            <span class="tag tag-dark">及时 (32次)</span>
+                            <span class="tag tag-dark">方便 (28次)</span>
+                            <span class="tag tag-gray">专业 (24次)</span>
+                            <span class="tag tag-gray">贴心 (21次)</span>
+                            <span class="tag tag-gray">便宜 (18次)</span>
+                            <span class="tag tag-outline">科普 (16次)</span>
+                            <span class="tag tag-outline">库存 (12次)</span>
+                            <span class="tag tag-outline">配送 (10次)</span>
+                            <span class="tag tag-outline">慢 (8次)</span>
+                            <span class="tag tag-outline">断货 (6次)</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="section-label">各维度均分</div>
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                            <div style="display:flex;align-items:center;gap:8px">
+                                <span style="font-size:12px;color:var(--charcoal);width:56px">及时性</span>
+                                <div style="flex:1;height:8px;border-radius:4px;background:var(--light-gray);overflow:hidden"><div style="width:88%;height:100%;border-radius:4px;background:var(--charcoal)"></div></div>
+                                <span class="mono" style="font-size:11px;font-weight:600;color:var(--charcoal)">4.4</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px">
+                                <span style="font-size:12px;color:var(--charcoal);width:56px">专业度</span>
+                                <div style="flex:1;height:8px;border-radius:4px;background:var(--light-gray);overflow:hidden"><div style="width:78%;height:100%;border-radius:4px;background:var(--charcoal)"></div></div>
+                                <span class="mono" style="font-size:11px;font-weight:600;color:var(--charcoal)">3.9</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px">
+                                <span style="font-size:12px;color:var(--charcoal);width:56px">便捷性</span>
+                                <div style="flex:1;height:8px;border-radius:4px;background:var(--light-gray);overflow:hidden"><div style="width:84%;height:100%;border-radius:4px;background:var(--charcoal)"></div></div>
+                                <span class="mono" style="font-size:11px;font-weight:600;color:var(--charcoal)">4.2</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px">
+                                <span style="font-size:12px;color:var(--charcoal);width:56px">价格感</span>
+                                <div style="flex:1;height:8px;border-radius:4px;background:var(--light-gray);overflow:hidden"><div style="width:70%;height:100%;border-radius:4px;background:var(--mid-gray)"></div></div>
+                                <span class="mono" style="font-size:11px;font-weight:600;color:var(--charcoal)">3.5</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px">
+                                <span style="font-size:12px;color:var(--charcoal);width:56px">内容丰富</span>
+                                <div style="flex:1;height:8px;border-radius:4px;background:var(--light-gray);overflow:hidden"><div style="width:60%;height:100%;border-radius:4px;background:var(--mid-gray)"></div></div>
+                                <span class="mono" style="font-size:11px;font-weight:600;color:var(--charcoal)">3.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ========== 返回主页面 ========== */
+function goBack() {
+    if (window.opener) {
+        window.opener.focus();
+        window.close();
+    } else {
+        window.location.href = 'index.html';
+    }
+}
+
+/* ========== 页签切换 ========== */
+function switchTab(tab) {
+    document.querySelectorAll('#mainTabs .tab-item').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === tab);
+    });
+    document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + tab).classList.add('active');
+
+    // 延迟绘制Canvas
+    if (tab === 'regression') setTimeout(drawRegression, 100);
+    if (tab === 'predict') setTimeout(drawPrediction, 100);
+    if (tab === 'compare') switchCompare('history');
+    if (tab === 'score') renderScoreCards();
+}
+
+/* ========== AI报告生成 ========== */
+const reportText = `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  降温防护·慢病关怀 活动复盘分析报告
+  分析引擎：auto-analysis-engine v4.1
+  数据范围：2026.03.12 — 2026.03.15
+  生成时间：2026-03-16 08:32:14
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+一、整体效果评估
+
+本次"降温防护·慢病关怀"活动整体表现超出预期：
+
+  · 触达人数：10,680人（目标10,000 · 达成率 106.8%）
+  · 转化率：12.8%（预估9.6% · 超出 +3.2个百分点）
+  · 核销率：67.4%（目标60% · 超出 +7.4个百分点）
+  · 活动ROI：3.4x（目标2.8x · 超出 +0.6）
+  · GMV：¥204K（预估¥186K · 达成率 109.7%）
+
+核心结论：活动整体表现优异，转化率和核销率均超预期。
+正向异动主要来源于VIP人群企微私聊渠道的高响应率，
+以及降压药+护肝片组合的超预期连带率。
+
+二、漏斗逐层拆解
+
+  触达 10,680 → 打开 7,282(68.2%) → 点击 4,486(42.0%)
+  → 下单 1,367(12.8%) → 核销 921(8.6%)
+
+关键发现：
+  · "打开→点击"环节流失率38%，为主要流失点
+  · VIP会员"打开→点击"流失率仅18%，普通会员52%
+  · 建议：优化普通会员的小程序卡片标题和首图
+
+三、异动归因
+
+  转化率超预期 +3.2% 的归因分解：
+  · 人群维度（VIP占比提升）：+1.8% ← 主因
+  · 渠道维度（企微占比提升）：+1.2%
+  · 商品维度（组合连带超预期）：+0.8%
+  · 门店维度（5家断货拖累）：-0.6%
+
+四、相关性发现
+
+  线性回归分析显示：
+  · 降温幅度 vs 降压药销量：R²=0.87（强相关）
+    每降温1℃ → 日均销量增加4.2盒
+  · 花粉指数 vs 抗过敏药销量：R²=0.79（强相关）
+    花粉指数每升1级 → 日均销量增加6.8盒
+
+  结论：外部气象信号是慢病药品销量的强预测因子，
+  应将其纳入活动触发和备货预测模型。
+
+五、趋势预测
+
+  基于ARIMA(2,1,1)+气象协变量模型：
+  · 未来7天降压药日均销量预测 48-56盒
+  · 3月20日降温窗口为峰值日，预测 62-72盒
+  · 建议在3月18日前完成补货
+
+六、会员反馈评分
+
+  86条反馈文本量化评分：
+  · 正面情感 62% · 中性 28% · 负面 10%
+  · 及时性均分 4.4/5 · 专业度 3.9/5 · 便捷性 4.2/5
+  · 内容丰富度 3.0/5 ← 最低分，需改善
+  · 高频关键词：及时(32) 方便(28) 专业(24) 贴心(21)
+  · 改善关键词：科普(16) 库存(12) 配送(10)
+
+七、策略优化建议
+
+  1. 渠道策略：VIP会员企微私聊占比提升至80%+
+  2. 商品策略：固化"降压+护肝+鱼油"三件套模板
+  3. 备货策略：活动审核后自动联动补货，核心SKU 1.5倍
+  4. 触发策略：接入气象预报API，降温前48h预触发
+  5. 内容策略：增加心血管科普tips，提升内容丰富度
+  6. 断货预案：缺货门店自动推送替代品推荐话术
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  报告结束 · 建议将以上策略优化沉淀为可复用模板
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+let isGenerating = false;
+let genTimer = null;
+
+function generateReport() {
+    if (isGenerating) return;
+    isGenerating = true;
+    const btn = document.getElementById('reportGenBtn');
+    btn.disabled = true;
+    const output = document.getElementById('reportOutput');
+    output.innerHTML = '';
+    let idx = 0;
+    genTimer = setInterval(() => {
+        if (idx < reportText.length) {
+            const ch = reportText[idx];
+            if (ch === '\n') { output.innerHTML += '<br>'; }
+            else { output.innerHTML += ch; }
+            idx++;
+        } else {
+            clearInterval(genTimer);
+            isGenerating = false;
+            btn.disabled = false;
+            output.innerHTML += '<span class="ai-cursor"></span>';
+            showToast('分析报告生成完成');
+        }
+    }, 6);
+}
+
+function resetReport() {
+    if (genTimer) clearInterval(genTimer);
+    isGenerating = false;
+    document.getElementById('reportOutput').innerHTML = '<span style="opacity:.5">// 点击"生成报告"，AI将自动取数并生成完整分析报告...</span>';
+    document.getElementById('reportGenBtn').disabled = false;
+}
+
+/* ========== 下钻归因展开 ========== */
+function toggleDrill(el) {
+    el.classList.toggle('open');
+}
+
+/* ========== 多维对比 ========== */
+const compareData = {
+    history: {
+        title: '历史对比（vs 上期活动 · 2月慢病关怀）',
+        legend: ['本期', '上期'],
+        rows: [
+            { label: '转化率', current: 12.8, baseline: 9.6, unit: '%' },
+            { label: '核销率', current: 67.4, baseline: 59.3, unit: '%' },
+            { label: '客单价', current: 168, baseline: 142, unit: '¥' },
+            { label: '连带率', current: 2.4, baseline: 1.8, unit: '件' },
+            { label: 'ROI', current: 3.4, baseline: 2.6, unit: 'x' },
+            { label: '券成本', current: 18.4, baseline: 22.1, unit: 'K¥' }
+        ]
+    },
+    peer: {
+        title: '同岗对比（中山路店 vs 区域均值）',
+        legend: ['中山路店', '区域均值'],
+        rows: [
+            { label: '转化率', current: 16.2, baseline: 11.4, unit: '%' },
+            { label: '核销率', current: 72.8, baseline: 64.2, unit: '%' },
+            { label: '客单价', current: 192, baseline: 156, unit: '¥' },
+            { label: '连带率', current: 2.8, baseline: 2.0, unit: '件' },
+            { label: '执行率', current: 98, baseline: 82, unit: '%' },
+            { label: '会员满意度', current: 4.6, baseline: 3.8, unit: '/5' }
+        ]
+    },
+    industry: {
+        title: '同业对比（vs 行业基准 · 连锁药房慢病运营）',
+        legend: ['我方', '行业基准'],
+        rows: [
+            { label: '复购率', current: 42, baseline: 28, unit: '%' },
+            { label: '企微打开率', current: 68, baseline: 35, unit: '%' },
+            { label: '核销率', current: 67.4, baseline: 45, unit: '%' },
+            { label: '会员LTV', current: 2400, baseline: 1600, unit: '¥' },
+            { label: '活动ROI', current: 3.4, baseline: 2.1, unit: 'x' },
+            { label: '月均触达频次', current: 2.8, baseline: 4.2, unit: '次' }
+        ]
+    },
+    part: {
+        title: '部分vs整体（VIP会员 vs 全体会员）',
+        legend: ['VIP会员', '全体均值'],
+        rows: [
+            { label: '打开率', current: 82, baseline: 68, unit: '%' },
+            { label: '点击率', current: 64, baseline: 42, unit: '%' },
+            { label: '转化率', current: 18.7, baseline: 12.8, unit: '%' },
+            { label: '客单价', current: 218, baseline: 168, unit: '¥' },
+            { label: '连带率', current: 3.2, baseline: 2.4, unit: '件' },
+            { label: 'LTV贡献占比', current: 52, baseline: 32, unit: '%' }
+        ]
+    }
+};
+
+function switchCompare(type) {
+    document.querySelectorAll('#compareTabs .tab-item').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    renderCompare(type);
+}
+
+function renderCompare(type) {
+    const d = compareData[type];
+    const maxVal = Math.max(...d.rows.map(r => Math.max(r.current, r.baseline)));
+    const container = document.getElementById('compareContent');
+    container.innerHTML = `
+        <div style="font-size:13px;font-weight:600;color:var(--charcoal);margin-bottom:14px">${d.title}</div>
+        <div class="compare-legend">
+            <div class="compare-legend-item"><div class="compare-legend-dot" style="background:var(--charcoal)"></div>${d.legend[0]}</div>
+            <div class="compare-legend-item"><div class="compare-legend-dot" style="background:var(--light-mid)"></div>${d.legend[1]}</div>
+        </div>
+        ${d.rows.map(r => `
+            <div class="compare-row">
+                <span class="compare-label">${r.label}</span>
+                <div class="compare-bar-group">
+                    <div class="compare-bar-wrap">
+                        <div class="compare-bar-bg"><div class="compare-bar current" style="width:${(r.current/maxVal)*100}%"></div></div>
+                        <span class="compare-val" style="color:var(--charcoal)">${r.current}${r.unit}</span>
+                    </div>
+                    <div class="compare-bar-wrap">
+                        <div class="compare-bar-bg"><div class="compare-bar baseline" style="width:${(r.baseline/maxVal)*100}%"></div></div>
+                        <span class="compare-val">${r.baseline}${r.unit}</span>
+                    </div>
+                </div>
+            </div>
+        `).join('')}
+    `;
+}
+
+/* ========== 线性回归散点图 ========== */
+function drawRegression() {
+    drawScatter('regressionCanvas', [
+        {x:1,y:16},{x:2,y:22},{x:3,y:24},{x:4,y:30},{x:5,y:34},
+        {x:6,y:38},{x:7,y:42},{x:8,y:48},{x:9,y:50},{x:10,y:54},
+        {x:11,y:58},{x:12,y:64},{x:2.5,y:20},{x:4.5,y:28},{x:6.5,y:40},
+        {x:8.5,y:46},{x:3.5,y:26},{x:7.5,y:44},{x:5.5,y:36},{x:9.5,y:52}
+    ], 4.2, 12.6, '降温幅度 (℃)', '降压药日销 (盒)');
+
+    drawScatter('regressionCanvas2', [
+        {x:1,y:12},{x:2,y:18},{x:3,y:26},{x:4,y:32},{x:5,y:40},
+        {x:1.5,y:14},{x:2.5,y:22},{x:3.5,y:28},{x:4.5,y:36},{x:2,y:16},
+        {x:3,y:24},{x:4,y:30},{x:5,y:42},{x:1,y:10},{x:3.5,y:30},
+        {x:2.5,y:20},{x:4.5,y:38},{x:5,y:44},{x:1.5,y:16},{x:4,y:34}
+    ], 6.8, 5.2, '花粉指数 (级)', '抗过敏药日销 (盒)');
+}
+
+function drawScatter(canvasId, points, slope, intercept, xLabel, yLabel) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = 300 * dpr;
+    canvas.style.height = '300px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const cw = rect.width, ch = 300;
+    const padL = 50, padB = 30, padT = 16, padR = 16;
+    const plotW = cw - padL - padR, plotH = ch - padB - padT;
+
+    ctx.clearRect(0, 0, cw, ch);
+
+    const xMax = Math.max(...points.map(p => p.x)) * 1.1;
+    const yMax = Math.max(...points.map(p => p.y)) * 1.15;
+
+    // 网格
+    for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH / 4) * i;
+        ctx.strokeStyle = 'rgba(34,42,53,0.06)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(cw - padR, y); ctx.stroke();
+        ctx.fillStyle = '#898989'; ctx.font = '10px Inter'; ctx.textAlign = 'right';
+        ctx.fillText(Math.round(yMax - (yMax/4)*i), padL - 6, y + 3);
+    }
+    for (let i = 0; i <= 5; i++) {
+        const x = padL + (plotW / 5) * i;
+        ctx.fillStyle = '#898989'; ctx.font = '10px Inter'; ctx.textAlign = 'center';
+        ctx.fillText(Math.round((xMax/5)*i), x, ch - 6);
+    }
+
+    // 轴标签
+    ctx.fillStyle = '#898989'; ctx.font = '10px Inter'; ctx.textAlign = 'center';
+    ctx.fillText(xLabel, padL + plotW/2, ch - 2);
+    ctx.save(); ctx.translate(10, padT + plotH/2); ctx.rotate(-Math.PI/2);
+    ctx.fillText(yLabel, 0, 0); ctx.restore();
+
+    // 回归线
+    const x1 = 0, y1 = intercept;
+    const x2 = xMax, y2 = slope * xMax + intercept;
+    ctx.beginPath();
+    ctx.moveTo(padL + (x1/xMax)*plotW, padT + plotH - (y1/yMax)*plotH);
+    ctx.lineTo(padL + (x2/xMax)*plotW, padT + plotH - (Math.min(y2,yMax)/yMax)*plotH);
+    ctx.strokeStyle = 'rgba(34,42,53,0.3)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6,4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 散点
+    points.forEach(p => {
+        const px = padL + (p.x / xMax) * plotW;
+        const py = padT + plotH - (p.y / yMax) * plotH;
+        ctx.beginPath();
+        ctx.arc(px, py, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#242424';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+    });
+}
+
+/* ========== 趋势预测图 ========== */
+function drawPrediction() {
+    const canvas = document.getElementById('predictCanvas');
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = 280 * dpr;
+    canvas.style.height = '280px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const cw = rect.width, ch = 280;
+    const padL = 44, padB = 30, padT = 16, padR = 16;
+    const plotW = cw - padL - padR, plotH = ch - padB - padT;
+
+    // 数据
+    const hist = [28,32,30,35,42,48,44,38,36,34,32,38,45,52]; // 14天历史
+    const pred = [48,52,56,62,68,58,50,46,42,40,38,36,34,32]; // 14天预测
+    const upper = [54,58,64,72,78,68,58,54,50,48,44,42,40,38];
+    const lower = [42,46,48,52,58,48,42,38,34,32,34,30,28,26];
+    const allVals = [...hist, ...upper];
+    const maxVal = Math.max(...allVals) * 1.1;
+    const totalDays = hist.length + pred.length;
+    const labels = [];
+    for (let i = 0; i < totalDays; i++) {
+        const d = new Date(2026, 2, 9 + i);
+        labels.push((d.getMonth()+1) + '/' + d.getDate());
+    }
+
+    ctx.clearRect(0, 0, cw, ch);
+
+    // 网格
+    for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH / 4) * i;
+        ctx.strokeStyle = 'rgba(34,42,53,0.06)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(cw - padR, y); ctx.stroke();
+        ctx.fillStyle = '#898989'; ctx.font = '10px Inter'; ctx.textAlign = 'right';
+        ctx.fillText(Math.round(maxVal - (maxVal/4)*i), padL - 6, y + 3);
+    }
+
+    // X轴标签（间隔显示）
+    labels.forEach((l, i) => {
+        if (i % 4 === 0 || i === hist.length) {
+            const x = padL + (i / (totalDays - 1)) * plotW;
+            ctx.fillStyle = '#898989'; ctx.font = '10px Inter'; ctx.textAlign = 'center';
+            ctx.fillText(l, x, ch - 6);
+        }
+    });
+
+    // 置信区间
+    const predStart = hist.length - 1;
+    ctx.beginPath();
+    for (let i = predStart; i < totalDays; i++) {
+        const x = padL + (i / (totalDays - 1)) * plotW;
+        const y = padT + plotH - (upper[i - predStart] / maxVal) * plotH;
+        if (i === predStart) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    for (let i = totalDays - 1; i >= predStart; i--) {
+        const x = padL + (i / (totalDays - 1)) * plotW;
+        const y = padT + plotH - (lower[i - predStart] / maxVal) * plotH;
+        ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(34,42,53,0.06)';
+    ctx.fill();
+
+    // 历史线
+    ctx.beginPath();
+    hist.forEach((v, i) => {
+        const x = padL + (i / (totalDays - 1)) * plotW;
+        const y = padT + plotH - (v / maxVal) * plotH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#242424'; ctx.lineWidth = 2; ctx.stroke();
+
+    // 预测线（虚线）
+    ctx.beginPath();
+    const bridgeX1 = padL + ((hist.length - 1) / (totalDays - 1)) * plotW;
+    const bridgeY1 = padT + plotH - (hist[hist.length - 1] / maxVal) * plotH;
+    const bridgeY2 = padT + plotH - (pred[0] / maxVal) * plotH;
+    ctx.moveTo(bridgeX1, bridgeY1);
+    pred.forEach((v, i) => {
+        const x = padL + ((hist.length + i) / (totalDays - 1)) * plotW;
+        const y = padT + plotH - (v / maxVal) * plotH;
+        ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#898989'; ctx.lineWidth = 2; ctx.setLineDash([6,4]); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 分界线
+    const divX = padL + ((hist.length - 1) / (totalDays - 1)) * plotW;
+    ctx.beginPath(); ctx.moveTo(divX, padT); ctx.lineTo(divX, padT + plotH);
+    ctx.strokeStyle = 'rgba(34,42,53,0.12)'; ctx.lineWidth = 1; ctx.setLineDash([4,4]); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 标注
+    ctx.fillStyle = '#898989'; ctx.font = '10px Inter'; ctx.textAlign = 'left';
+    ctx.fillText('← 实际', divX - 40, padT + 12);
+    ctx.fillText('预测 →', divX + 4, padT + 12);
+
+    // 峰值标注
+    const peakIdx = 3; // pred中的第4天
+    const peakX = padL + ((hist.length + peakIdx) / (totalDays - 1)) * plotW;
+    const peakY = padT + plotH - (pred[peakIdx] / maxVal) * plotH;
+    ctx.beginPath(); ctx.arc(peakX, peakY, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#242424'; ctx.fill();
+    ctx.fillStyle = '#242424'; ctx.font = '600 10px Inter'; ctx.textAlign = 'center';
+    ctx.fillText('峰值 62盒', peakX, peakY - 10);
+}
+
+/* ========== 文本评分 ========== */
+const feedbackData = [
+    { source: '王建国 · VIP', text: '药师提醒很及时，降压药正好快吃完了，送药上门也方便，就是希望多些心血管健康的科普内容，光提醒买药还是不够。', overall: 4.2, dims: {及时性:5, 专业度:4, 便捷性:5, 价格感:3, 内容丰富:2} },
+    { source: '李秀芳 · VIP', text: '降糖药提醒很准时，券也挺划算。但是店员推荐的护肝片我不确定要不要吃，感觉解释得不够清楚。', overall: 3.6, dims: {及时性:5, 专业度:3, 便捷性:4, 价格感:4, 内容丰富:2} },
+    { source: '赵文伯 · VIP', text: '降温提醒贴心，到店直接拿药不用等。鱼油价格比网上贵了一点，但胜在方便。', overall: 3.8, dims: {及时性:5, 专业度:3, 便捷性:5, 价格感:2, 内容丰富:3} },
+    { source: '陈美兰 · 普通', text: '收到小程序通知了，点进去看不太懂，还是打了电话问的店员。希望能简化操作。', overall: 3.0, dims: {及时性:4, 专业度:3, 便捷性:2, 价格感:3, 内容丰富:2} },
+    { source: '张小宝家长 · 普通', text: '孩子过敏药提醒收到了，但到店说缺货了，白跑一趟。后来店员说可以调货，等了两天才拿到。', overall: 2.2, dims: {及时性:4, 专业度:2, 便捷性:1, 价格感:3, 内容丰富:2} },
+    { source: '刘大勇 · 普通', text: '短信发的链接没敢点，以为是广告。后来店员加了微信才看到活动。', overall: 2.8, dims: {及时性:2, 专业度:3, 便捷性:2, 价格感:3, 内容丰富:3} }
+];
+
+function renderScoreCards() {
+    const container = document.getElementById('scoreCards');
+    container.innerHTML = feedbackData.map(f => {
+        const cls = f.overall >= 4 ? 'high' : f.overall >= 3 ? 'mid' : 'low';
+        return `
+            <div class="score-card">
+                <div class="score-header">
+                    <span class="score-source">${f.source}</span>
+                    <div class="score-overall">
+                        <span class="score-num ${cls}">${f.overall}</span>
+                        <span style="font-size:10px;color:var(--mid-gray)">/5</span>
+                    </div>
+                </div>
+                <div class="score-text">"${f.text}"</div>
+                <div class="score-dims">
+                    ${Object.entries(f.dims).map(([k,v]) => {
+                        const dc = v >= 4 ? 'high' : v >= 3 ? 'mid' : 'low';
+                        return `<span class="score-dim ${dc}">${k} ${v}</span>`;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+/* ========== Toast ========== */
+function showToast(msg) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = `<i class="fas fa-check-circle"></i> ${msg}`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.classList.add('hiding');
+        setTimeout(() => toast.remove(), 300);
+    }, 2800);
+}
+
+/* ========== 初始化 ========== */
+renderScoreCards();
+</script>
+</body>
+</html>
